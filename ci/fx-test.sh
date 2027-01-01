@@ -51,7 +51,7 @@ adb shell am force-stop $PKG; adb shell pm clear $PKG > /dev/null
 # (the test phone's own "… isn't responding" box never stands over the pictures)
 adb shell settings put global hide_error_dialogs 1
 if [ "$LIVE" = liveroom ]; then for p in POST_NOTIFICATIONS CAMERA RECORD_AUDIO; do adb shell pm grant $PKG android.permission.$p > /dev/null 2>&1; done; fi
-if [ "$LIVE" = audit ] || [ "$LIVE" = scale ] || [ "$LIVE" = homeidle ] || [ "$LIVE" = auditwalk ] || [ "$LIVE" = appwalk ] || [ "$LIVE" = awayhome ] || [ "$LIVE" = awayrecent ]; then adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS > /dev/null 2>&1; fi
+if [ "$LIVE" = audit ] || [ "$LIVE" = scale ] || [ "$LIVE" = homeidle ] || [ "$LIVE" = auditwalk ] || [ "$LIVE" = appwalk ] || [ "$LIVE" = awayhome ] || [ "$LIVE" = awayrecent ] || [ "$LIVE" = stall ]; then adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS > /dev/null 2>&1; fi
 [ "$LIVE" = stall ] && adb shell settings put global hidden_api_policy 1   # (only so the test itself can lose a frame)
 adb logcat -c
 # what the app writes, as it happens

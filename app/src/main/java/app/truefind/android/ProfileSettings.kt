@@ -602,7 +602,7 @@ class PInfo(ctx: Context, ps: ProfileScreen, private val kind: String) : PPanel(
             "Meet safely" to "If you meet someone, meet in a public place and tell a friend.",
             "18+ only" to "True Find is only for adults. Report anyone who looks under 18.",
             "Respect everyone" to "Abuse, nudity and harassment lead to a permanent ban.",
-            "Calls stay private" to "Screenshots and screen recording are blocked in calls, lives and chat photos."))
+            "Calls stay private" to "Screenshots and screen recording are blocked in calls and lives."))
           // the full Safety Center on the website (tips, how reports work — 15 Dec 2026; helpline numbers only there:
           // owner, 15 Dec 2026, none inside the app)
           view.addView(PUi.btn(ctx, "Open Safety Center", "light", Lu.ShieldCheck, 16f) {
