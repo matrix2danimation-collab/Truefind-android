@@ -10,10 +10,13 @@ class AvatarMakeTest {
         val dir = File("src/main/assets/truefind/parts")
         val listed = File(dir, "parts.txt").readLines().filter { it.isNotBlank() }.map { it.split(' ')[0] }.toSet()
         val need = buildList {
-            for (s in listOf("b", "g")) for (c in 'a'..'f') for (k in listOf("face", "neck", "hair", "body", "bodyback", "bodyfix")) add("${s}_${k}_$c")
+            for (s in listOf("b", "g")) for (c in 'a'..'f') {
+                for (k in listOf("face", "hair", "hairback", "body", "bodyfix")) add("${s}_${k}_$c")
+                for (t in 'a'..'f') add("${s}_neck_$c$t")   // (a neck for every face in every piece of clothing)
+            }
             add("mous_b")
             for (k in 'b'..'e') add("ear_$k")
-            addAll(listOf("glass_round", "glass_big", "phones", "bindi", "g_hairfix_b"))
+            addAll(listOf("glass_round", "glass_big", "phones", "phonesback", "bindi", "g_hairfix_b", "b_bodyback_a", "g_bodyback_b"))
         }
         for (n in need) { assertTrue(n, n in listed); assertTrue(n, File(dir, "$n.webp").isFile) }
     }

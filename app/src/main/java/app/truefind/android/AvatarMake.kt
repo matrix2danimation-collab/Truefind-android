@@ -115,11 +115,11 @@ object AvatarMake {
             val own = pieces.get("$name|$half|0") ?: Photos.assets!!.open("truefind/parts/$name.webp").use {
                 BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = if (half) 2 else 1 })
             }?.also { pieces.put("$name|$half|0", it) } ?: return null
-            if (tone == 0) own else tinted(own, tone, if ("hairback" in name) part(name.replace("hairback", "hair"), half)?.bmp ?: own else own).also { pieces.put(key, it) }
+            if (tone == 0) own else tinted(own, tone, if ("back_" in name) part(name.replace("back_", "_"), half)?.bmp ?: own else own).also { pieces.put(key, it) }
         }
         return Part(b, at[0] * k, (at[1] + dy) * k)
     }
-    /** the piece in another colour: its own light and shade stay ([like]: how light this kind is as a whole, the same for hair in front and behind) */
+    /** the piece in another colour: its own light and shade stay ([like]: how light this kind is as a whole, the same for hair and clothes in front and behind) */
     private fun tinted(b: Bitmap, tone: Int, like: Bitmap): Bitmap {
         val w = b.width; val h = b.height; val px = IntArray(w * h)
         b.getPixels(px, 0, w, 0, 0, w, h)
@@ -163,12 +163,13 @@ object AvatarMake {
         val s = if (l.girl) "g" else "b"
         fun n(i: Int) = ('a' + i).toString()
         val hairTone = HAIR_TONES[l.hairTone]; val topTone = TOP_TONES[l.topTone]
-        val dark = if (topTone == 0) 0 else Color.rgb((Color.red(topTone) * .45f).toInt(), (Color.green(topTone) * .45f).toInt(), (Color.blue(topTone) * .45f).toInt())
         val face = part("${s}_face_${n(l.face)}", half); val body = part("${s}_body_${n(l.top)}", half, topTone); val hair = part("${s}_hair_${n(l.hair)}", half, hairTone)
-        put(part("${s}_bodyback_${n(l.top)}", half, dark))
+        put(part("${s}_bodyback_${n(l.top)}", half, topTone))
         put(part("${s}_hairback_${n(l.hair)}", half, hairTone))
+        if (!l.girl && l.wear > 0) put(part("phonesback", half))
         var at = c.saveLayer(null, null)
-        put(part("${s}_neck_${n(l.face)}", half)); shade(body, -3f, 5f, .25f); shade(face, 14f, 11f, .35f)
+        // (the neck belongs to the clothes: each opening keeps the neck it was made for, in the face's own skin colour)
+        put(part("${s}_neck_${n(l.face)}${n(l.top)}", half)); shade(face, 14f, 11f, .32f)
         c.restoreToCount(at)
         at = c.saveLayer(null, null)
         put(body); put(part("${s}_bodyfix_${n(l.top)}", half))

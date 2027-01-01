@@ -217,6 +217,9 @@
     that part, the colours under them. The pieces are cut out of the twelve friends' pictures: the face stays the friend's. **Only what the twelve wear
     already** (owner, 15:52: "किसी पर नया बियर्ड का डिजाइन नहीं लेके आना, जो भी फिलहाल है उसी के ऊपर करना है"): no beard, no new moustache, no other new piece. **Never faces drawn by code** (he threw that maker of 29 Dec out). Kept as "av-" + 11 letters + b / g (server: `shopCatalog.ts`,
     a check on `UserProfile`): the order of the parts never changes, new ones go at the end. An untouched friend stays the friend. Profile's box says "Customise avatar".
+    **Finish (owner, 1 Jan 2027: "फिनिशिंग अच्छे से नहीं आ रही … नेक भी ख़राब"):** every piece was cut again from the friends' own pictures with a smooth
+    edge; the **neck goes with the clothes** (`neck_<face><clothes>`, that opening's own neck in the face's skin colour), the hair behind the ears and the
+    hood / headphones behind the neck are pieces of their own (`hairback`, `bodyback`, `phonesback`). A new piece must leave no gap in any of the 432 mixes.
   - **Get started is black.** Every page and pop-up that loads shows its own outline (`TfShimmer`, also `form`, `board`, `room`, `inSheet`).
   - A member with no picture at all: a white head and shoulders on the soft shape (`OpenFace`), never a bare patch of colour.
 - **The connected voice call, 12 B "both together"** (owner, picked 28 Dec 2026 night, put in 29 Dec; `CallPair.kt`): **white, no purple once the
