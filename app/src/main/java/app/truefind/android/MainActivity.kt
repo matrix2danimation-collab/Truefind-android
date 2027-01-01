@@ -261,7 +261,6 @@ class MainActivity : ComponentActivity() {
             @Suppress("DEPRECATION") val d = if (android.os.Build.VERSION.SDK_INT >= 30) display ?: windowManager.defaultDisplay else windowManager.defaultDisplay
             sb.append(" · screen ${"%.0f".format(d.refreshRate)}/s · focus ${hasWindowFocus()} · ${lifecycleState()}")
         } catch (e: Throwable) { }
-        android.util.Log.i("TFDBG", "rescue round $round: ${sb.take(300)}")
         // Only the watchdog decides whether frame recovery has failed.
         return sb.toString()
     }
