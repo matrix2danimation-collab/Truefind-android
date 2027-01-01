@@ -231,7 +231,7 @@ class FeedView(ctx: Context, private val onTap: (Person) -> Unit) : View(ctx) {
     private fun makePictures() {
         val my = ++picsFor; val w = width; val at = u; val l = lines; val wv = waves
         web = null; tfs = null; signs.clear()
-        Api.async({ try { paintWeb(w, at, l, wv) to Array(12) { paintTf(it / 4, it % 4, at) } } catch (e: Throwable) { null } }) { x ->
+        Api.async<Pair<Bitmap, Array<Bitmap>>?>({ try { Pair(paintWeb(w, at, l, wv), Array(12) { k -> paintTf(k / 4, k % 4, at) }) } catch (e: Throwable) { null } }) { x ->
             if (my == picsFor && x != null) { web = x.first; tfs = x.second; invalidate() }
         }
     }
