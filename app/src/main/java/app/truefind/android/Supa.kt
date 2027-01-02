@@ -53,6 +53,26 @@ object Supa {
         } finally { conn?.disconnect() }
     }
 
+    /** one of the app's server functions asked without a sign-in (AdminApprove's way back in); off the main thread only */
+    fun openFunction(name: String, body: JSONObject): Api.Result {
+        var conn: HttpURLConnection? = null
+        return try {
+            conn = (URL("$API/api/apps/$APP_ID/functions/$name").openConnection() as HttpURLConnection).apply {
+                requestMethod = "POST"; connectTimeout = 15000; readTimeout = 25000; doOutput = true
+                setRequestProperty("apikey", KEY)
+                setRequestProperty("Accept", "application/json")
+                setRequestProperty("Content-Type", "application/json")
+            }
+            conn.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+            val code = conn.responseCode
+            val text = (if (code in 200..299) conn.inputStream else conn.errorStream)?.bufferedReader()?.use { it.readText() }.orEmpty()
+            val json = try { JSONObject(text) } catch (e: Exception) { JSONObject() }
+            Api.Result(code, json, if (code in 200..299) null else json.optString("error").ifBlank { "Something went wrong. Please try again." })
+        } catch (e: Exception) {
+            Api.Result(0, JSONObject(), "Please check your internet and try again.")
+        } finally { conn?.disconnect() }
+    }
+
     /** Supabase Auth's own words for an error ({ msg } / { message } / { error_description }) */
     fun authMessage(j: JSONObject): String =
         j.optString("msg").ifBlank { j.optString("message") }.ifBlank { j.optString("error_description") }.ifBlank { j.optString("error") }
@@ -165,6 +185,8 @@ object Auth {
         val token = p.getString("token", "").orEmpty()
         val r = p.getString("refresh", "").orEmpty()
         if (token.isEmpty() || r.isEmpty()) {
+            // (a token without its refresh token: the server ended this sign-in while the app was closing or closed)
+            if (token.isNotEmpty()) AdminApprove.ended(ctx, true)
             if (token.isNotEmpty()) p.edit { remove("token").remove("app_id").remove("origin").remove("expert") }
             return false
         }

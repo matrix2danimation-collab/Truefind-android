@@ -104,7 +104,7 @@ if [ "$SET" = scaleloader ]; then
   an 0; two off --es tf_loaders 1
   adb logcat -d -b crash > "$OUT/crash-log.txt"; adb logcat -d | grep -E "ANR in|FATAL|Exception" | grep -i truefind > "$OUT/errors.txt"; cat "$R" "$OUT/gfx.txt"; exit 0
 fi
-case "$SET" in login30|loginsmall) bash ci/login-screens.sh "$APK" "$OUT" "$SET"; exit 0 ;; loginwalk|loginwalk30|scalelogin) bash ci/login-walk.sh "$APK" "$OUT" "$SET"; exit 0 ;; esac
+case "$SET" in login30|loginsmall|fingerback) bash ci/login-screens.sh "$APK" "$OUT" "$SET"; exit 0 ;; loginwalk|loginwalk30|scalelogin) bash ci/login-walk.sh "$APK" "$OUT" "$SET"; exit 0 ;; esac
 case "$SET" in brand[1-9]|avatars|avopen|voicewait|ocstill) bash ci/brand-screens.sh "$APK" "$OUT" "$SET"; exit 0 ;; esac
 case "$SET" in picks|picksfilm|pickst|picks30|talk|talk30|talkfilm) bash ci/picks-screens.sh "$APK" "$OUT" "$SET"; exit 0 ;; esac
 case "$SET" in scaleloopc30) bash ci/open-loop.sh "$APK" "$OUT" control; exit 0 ;; scaleloop|scaleloop30) bash ci/open-loop.sh "$APK" "$OUT"; exit 0 ;; esac

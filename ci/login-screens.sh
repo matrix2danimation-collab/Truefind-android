@@ -33,6 +33,8 @@ shot() {
   { echo "== $name"; adb logcat -d -s TFDBG:I TFLogin:W | grep -E "TFDBG|TFLogin"; } >> "$OUT/debug.txt"
   { echo "== $name"; adb shell dumpsys gfxinfo $PKG | grep -E "Total frames|Janky|percentile"; } >> "$OUT/frames.txt"
 }
+# the admin's phone after a panel sign-in: back with the fingerprint (2 Jan 2027)
+if [ "$SET" = fingerback ]; then shot finger-back 6 welcome-intro-still finger; adb logcat -d -b crash > "$OUT/crash-log.txt"; ls "$OUT"; exit 0; fi
 if [ "$SET" != login ]; then
   # the small phones (360 wide, big letters, 720 × 1280) and Android 11: the pages of the purple stage only
   few() { for v in phone phone-filled phone-error verify verify-typing verify-error gender gender-female voice voice-rec voice-pass voice-fail profile-female-filled profile-filled profile-errors; do shot "$1-$v" 4 "welcome-$v"; done; shot "$1-kb" 5 welcome-phone-filled kb; }

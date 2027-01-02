@@ -61,6 +61,8 @@ object AdminApprove {
         val q = try { android.net.Uri.parse("x://x$path") } catch (e: Exception) { null }
         val id = q?.getQueryParameter("id").orEmpty()
         val link = q?.getQueryParameter("link") == "1"
+        // signed out by that very panel sign-in: the sign-in page offers the fingerprint, then the ask opens by itself
+        if (Api.token.isEmpty()) { if (!canReturn(act)) toast(act, "Sign in to the app first."); return }
         load(act, id, link)
     }
 
@@ -68,8 +70,10 @@ object AdminApprove {
     private fun load(act: Activity, id: String, link: Boolean) {
         Api.invoke("adminApprove", JSONObject().put("action", "pending").put("public_key", publicKey())) { r ->
             if (act.isFinishing) return@invoke
+            if (r.status == 401) { Auth.onEnded?.invoke(); return@invoke }
             if (!r.ok) { toast(act, r.data.optString("error").ifEmpty { "Could not reach the server. Try again." }); return@invoke }
             val linked = r.data.optBoolean("linked")
+            setLinked(act, linked)
             if (!linked || link) {
                 if (linked) { toast(act, "This phone is already linked."); return@invoke }
                 askCode(act, id)
@@ -108,6 +112,7 @@ object AdminApprove {
                     Api.invoke("adminApprove", body) { r ->
                         if (act.isFinishing) return@invoke
                         if (!r.ok) { toast(act, r.data.optString("error").ifEmpty { "Could not link. Try again." }); return@invoke }
+                        setLinked(act, true)
                         toast(act, "Phone linked. Panel sign-ins will ask for your fingerprint here.")
                         if (id.isNotEmpty()) load(act, id, false)
                     }
@@ -160,6 +165,78 @@ object AdminApprove {
         box = OneDialog(act, "Tap the number shown on the admin panel", body = row) { close -> listOf(One.btn(act, "Cancel", "second") { close() }) }.show()
     }
 
+    // ── back into the app with the fingerprint (owner, 2 Jan 2027) ──
+    // The 2-step code of a panel sign-in ends the same person's other sign-ins on the server (Supabase Auth's own rule),
+    // so the admin's app was signed out each time. On a linked phone the sign-in page then offers the fingerprint: the
+    // server gives a new, ordinary app sign-in for the key's signature, no WhatsApp code. Only after a sign-in the
+    // server ended, never after his own Log out.
+    private const val PREFS = "tf_admin_phone"
+    private fun prefs(ctx: android.content.Context) = ctx.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE)
+    private fun setLinked(ctx: android.content.Context, on: Boolean) = prefs(ctx).edit().putBoolean("linked", on).apply()
+    /** the server ended the sign-in on this phone ([on]), or somebody signed in / logged out himself (not [on]) */
+    fun ended(ctx: android.content.Context, on: Boolean) {
+        val p = prefs(ctx)
+        if (on && !p.getBoolean("linked", false)) return
+        if (p.getBoolean("ended", false) != on) p.edit().putBoolean("ended", on).apply()
+    }
+    fun canReturn(ctx: android.content.Context): Boolean = Build.VERSION.SDK_INT >= 28 && !Demo.on &&
+        prefs(ctx).getBoolean("linked", false) && prefs(ctx).getBoolean("ended", false) && publicKey().isNotEmpty()
+
+    private var asking: OneDialog? = null
+    /** over the sign-in page: "Use fingerprint"; [done] once signed in again */
+    fun offerReturn(act: Activity, done: () -> Unit) {
+        if (!canReturn(act) || act.isFinishing || asking != null) return
+        returnBox(act, { asking = null }) { if (Build.VERSION.SDK_INT >= 28) comeBack(act, done) }
+    }
+    /** (also the test picture) */
+    internal fun returnBox(act: Activity, closed: () -> Unit, go: () -> Unit) {
+        asking = OneDialog(act, "Welcome back", "You signed in to the admin panel, so the app signed out for safety. Touch the fingerprint sensor to come back. No code needed.", onClosed = closed) { close -> listOf(
+            One.btn(act, "Use my number", "second") { close() }, One.btn(act, "Use fingerprint") { close(); go() })
+        }.show()
+    }
+    private val io by lazy { java.util.concurrent.Executors.newSingleThreadExecutor() }
+    private val main by lazy { android.os.Handler(android.os.Looper.getMainLooper()) }
+
+    @androidx.annotation.RequiresApi(28)
+    private fun comeBack(act: Activity, done: () -> Unit) {
+        fun failed(r: Api.Result) {
+            if (r.data.optString("code") == "phone_unlinked") setLinked(act, false)
+            toast(act, r.error ?: "Could not sign you in. Please use your number.")
+            // (a second try stays one tap away; an unlinked phone goes on with the number)
+            offerReturn(act, done)
+        }
+        io.execute {
+            val r = Supa.openFunction("adminApprove", JSONObject().put("action", "return_request").put("public_key", publicKey()))
+            main.post {
+                if (act.isFinishing || act.isDestroyed || Api.token.isNotEmpty()) return@post
+                if (!r.ok) { failed(r); return@post }
+                val id = r.data.optString("id")
+                sign(act, "Back to True Find", "Fingerprint only", "tf-admin-return:$id:${r.data.optString("challenge")}", { offerReturn(act, done) }) { sig ->
+                    io.execute {
+                        val r2 = Supa.openFunction("adminApprove", JSONObject().put("action", "return").put("id", id).put("signature", sig))
+                        main.post after@{
+                            // (signed in with the number meanwhile: that one stays)
+                            if (act.isFinishing || act.isDestroyed || Api.token.isNotEmpty()) return@after
+                            if (!r2.ok || !Auth.take(act, r2.data)) { failed(r2); return@after }
+                            ended(act, false)
+                            done()
+                            waiting(act)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /** back in the app: the panel sign-in that waits for this phone opens by itself (its notification may be gone) */
+    @androidx.annotation.RequiresApi(28)
+    private fun waiting(act: Activity) {
+        Api.invoke("adminApprove", JSONObject().put("action", "pending").put("public_key", publicKey())) { r ->
+            val ask = r.data.optJSONArray("pending")?.optJSONObject(0)
+            if (r.ok && ask != null && r.data.optBoolean("linked") && !act.isFinishing) confirm(act, ask)
+        }
+    }
+
     private var offered = false
     /**
      * The app's own admin powers (demo coins, any creator's earnings, demo modes …) are locked until this phone's
@@ -194,7 +271,7 @@ object AdminApprove {
 
     /** signs [text] with the key — only after a fingerprint (no pattern / PIN / password button) */
     @androidx.annotation.RequiresApi(28)
-    private fun sign(act: Activity, title: String, sub: String, text: String, done: (String) -> Unit) {
+    private fun sign(act: Activity, title: String, sub: String, text: String, stopped: () -> Unit = {}, done: (String) -> Unit) {
         val sig = try {
             Signature.getInstance("SHA256withECDSA").apply { initSign(ks().getKey(ALIAS, null) as PrivateKey) }
         } catch (e: KeyPermanentlyInvalidatedException) {
@@ -202,7 +279,7 @@ object AdminApprove {
             toast(act, "The phone's fingerprint key was reset. Link the phone again (panel → Security → Link phone)."); return
         } catch (e: Exception) { toast(act, "This phone's fingerprint key is missing. Link the phone again."); return }
         val b = BiometricPrompt.Builder(act).setTitle(title).setSubtitle(sub)
-            .setNegativeButton("Cancel", act.mainExecutor) { _, _ -> }
+            .setNegativeButton("Cancel", act.mainExecutor) { _, _ -> stopped() }
         if (Build.VERSION.SDK_INT >= 30) b.setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
         b.build().authenticate(BiometricPrompt.CryptoObject(sig), CancellationSignal(), act.mainExecutor,
             object : BiometricPrompt.AuthenticationCallback() {
@@ -216,6 +293,7 @@ object AdminApprove {
                 override fun onAuthenticationError(code: Int, msg: CharSequence?) {
                     if (code != BiometricPrompt.BIOMETRIC_ERROR_USER_CANCELED && code != BiometricPrompt.BIOMETRIC_ERROR_CANCELED)
                         toast(act, msg?.toString() ?: "Fingerprint not available.")
+                    stopped()
                 }
             })
     }

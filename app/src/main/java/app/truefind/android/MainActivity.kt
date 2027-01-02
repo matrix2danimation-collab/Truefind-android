@@ -699,6 +699,7 @@ class MainActivity : ComponentActivity() {
             watchFrames()
             pageStrip(T36.BG); navStrip(T36.BG)   // the sign-in pages' ice blue under the clock and the phone's buttons (theme 36)
             login.startPreview(loginScene, intent?.getStringExtra("tf_open").orEmpty())
+            if (intent?.getStringExtra("tf_open") == "finger") main.postDelayed({ AdminApprove.returnBox(this, {}) { } }, 1500)
             return
         }
         // test runs only (ci/session-test.sh): a made-up sign-in stays, to try the change between the two modes
@@ -745,6 +746,8 @@ class MainActivity : ComponentActivity() {
         setPath(target)
         login.open(target)
         update()
+        // the admin's phone, signed out by his panel sign-in: back with the fingerprint (owner, 2 Jan 2027)
+        if (Api.token.isEmpty()) AdminApprove.offerReturn(this) { signedIn("/") }
     }
 
     /** The sign-in pages finished (the right OTP, a finished profile): the app's own pages from [next]. */
@@ -776,6 +779,7 @@ class MainActivity : ComponentActivity() {
         native = true; leaving = false; signingOut = false
         main.removeCallbacks(leaveTimeout); showBusy(false)
         Session.save(this)
+        AdminApprove.ended(this, false)
         calls.enabled = true
         tokenChanged()
         calls.signedIn(Api.token)
@@ -853,6 +857,7 @@ class MainActivity : ComponentActivity() {
     /** "Who am I" was answered with "not signed in", or the server ended the sign-in: it is over on this phone. */
     private fun sessionRejected() {
         note("the server no longer accepts this sign-in")
+        AdminApprove.ended(this, true)
         when {
             // on the sign-in pages: forgotten here, Get Started again
             !native -> { work.stop(false); finishSignOut("/welcome") }
