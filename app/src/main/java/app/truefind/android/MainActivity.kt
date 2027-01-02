@@ -780,6 +780,7 @@ class MainActivity : ComponentActivity() {
         main.removeCallbacks(leaveTimeout); showBusy(false)
         Session.save(this)
         AdminApprove.ended(this, false)
+        AdminApprove.resume(this)
         calls.enabled = true
         tokenChanged()
         calls.signedIn(Api.token)

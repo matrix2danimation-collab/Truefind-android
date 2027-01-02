@@ -62,7 +62,8 @@ object AdminApprove {
         val id = q?.getQueryParameter("id").orEmpty()
         val link = q?.getQueryParameter("link") == "1"
         // signed out by that very panel sign-in: the sign-in page offers the fingerprint, then the ask opens by itself
-        if (Api.token.isEmpty()) { if (!canReturn(act)) toast(act, "Sign in to the app first."); return }
+        // (a phone not linked yet: he signs in with his number, then the page he tapped opens by itself)
+        if (Api.token.isEmpty()) { keep(path); if (!canReturn(act)) toast(act, "Sign in to the app first."); return }
         load(act, id, link)
     }
 
@@ -70,7 +71,7 @@ object AdminApprove {
     private fun load(act: Activity, id: String, link: Boolean) {
         Api.invoke("adminApprove", JSONObject().put("action", "pending").put("public_key", publicKey())) { r ->
             if (act.isFinishing) return@invoke
-            if (r.status == 401) { Auth.onEnded?.invoke(); return@invoke }
+            if (r.status == 401) { keep("/admin-approve?" + if (link) "link=1" else "id=$id"); Auth.onEnded?.invoke(); return@invoke }
             if (!r.ok) { toast(act, r.data.optString("error").ifEmpty { "Could not reach the server. Try again." }); return@invoke }
             val linked = r.data.optBoolean("linked")
             setLinked(act, linked)
@@ -182,6 +183,16 @@ object AdminApprove {
     fun canReturn(ctx: android.content.Context): Boolean = Build.VERSION.SDK_INT >= 28 && !Demo.on &&
         prefs(ctx).getBoolean("linked", false) && prefs(ctx).getBoolean("ended", false) && publicKey().isNotEmpty()
 
+    private var kept = ""
+    private var keptAt = 0L
+    private fun keep(path: String) { kept = path; keptAt = android.os.SystemClock.elapsedRealtime() }
+    /** signed in again: what he had tapped while signed out opens now (10 minutes at most) */
+    fun resume(act: Activity) {
+        val p = kept
+        kept = ""
+        if (p.isNotEmpty() && android.os.SystemClock.elapsedRealtime() - keptAt < 10 * 60_000L) main.postDelayed({ if (!act.isFinishing && Api.token.isNotEmpty()) open(act, p) }, 900)
+    }
+
     private var asking: OneDialog? = null
     /** over the sign-in page: "Use fingerprint"; [done] once signed in again */
     fun offerReturn(act: Activity, done: () -> Unit) {
@@ -219,6 +230,7 @@ object AdminApprove {
                             if (act.isFinishing || act.isDestroyed || Api.token.isNotEmpty()) return@after
                             if (!r2.ok || !Auth.take(act, r2.data)) { failed(r2); return@after }
                             ended(act, false)
+                            kept = ""   // (the waiting sign-in is asked for below)
                             done()
                             waiting(act)
                         }
