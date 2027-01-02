@@ -274,3 +274,8 @@
   - **Lost frames** (`FrameRescue`, `PageHost.away`): a screen that stands still because Android lost its next frame is woken in about half a second
     (asked again, then drawn by hand); only if that fails the app starts afresh. While the app is away nothing on its pages asks for a frame. Set `stall`.
   - Explore: lines, waves, TF marks and call signs are finished pictures, the drift draws in every other frame (`FeedView.makePictures`). Same look.
+- **His words of 2 Jan 2027:**
+  - **Reconnect plans are the pop-up 5 B everywhere** (`ReconnectSheet`): the "N tokens left" sign, the Wallet's "Reconnect", a chat, a profile, a call. The
+    Wallet's old plan tickets are not shown any more. **Never for a girl** (Reconnect is free for her): no pop-up, no Coins / Reconnect switch, no plan card.
+  - **Smallest withdrawal ₹40** (`WData.MIN_WITHDRAW`; the server: updateMyProfile, the same number).
+  - A severely hot phone draws the small moving things at most ~30 times a second (`Heat.every`).

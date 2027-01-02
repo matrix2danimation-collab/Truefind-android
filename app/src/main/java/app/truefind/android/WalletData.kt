@@ -117,7 +117,7 @@ object WData {
     fun methodName(k: String?): String = if (k == "gplay") "Google Play" else (PAY_APPS.find { it.first == k } ?: PAY_APPS[0]).second
 
     // ───────── Creator earnings / withdraw (change the numbers here if your CA advises) ─────────
-    const val MIN_WITHDRAW = 100
+    const val MIN_WITHDRAW = 40   // owner, 2 Jan 2027 (was 100; the same on the server: updateMyProfile)
     const val APP_FEE_PCT = 0           // owner, 7 Dec 2026: no charge at withdrawal at launch (was 33%; same as the server)
     const val TDS_PCT = 10              // income-tax TDS on the creator's share
     const val TDS_YEAR_LIMIT = 50000    // TDS applies once a creator's yearly payouts cross this
