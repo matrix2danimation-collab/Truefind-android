@@ -223,6 +223,9 @@
     **Only what was changed changes (owner, 1 Jan 2027, 21:24, two films):** everything not touched stays the friend's own picture, pixel for pixel; the
     pieces lie at that friend's own size and height (`HEAD_AT`, `BODY_AT`), so face, neck and shoulders never jump. The tabs' pictures show the whole
     person (nothing cut off), or a small round-cornered portrait for earrings, bindi, moustache and glasses.
+    **One neck length (owner, 2 Jan 2027, 14:17, eight pictures: "कोई लंबी नाड़ वाला … किसी की छोटी नाड़ … बालों से ये कपड़े कट रहे हैं"):** other clothes or
+    other hair are fitted to the friend's own neck (`RISE`, `COLLAR`, `NECK_AT`; the face never moves, the clothes do). Long hair and the plait are a
+    piece of their own over the clothes but under the chin (`lock`), the curls fall behind the shoulder (`hairback`): a collar is never cut by hair.
   - **Get started is black.** Every page and pop-up that loads shows its own outline (`TfShimmer`, also `form`, `board`, `room`, `inSheet`).
   - A member with no picture at all: a white head and shoulders on the soft shape (`OpenFace`), never a bare patch of colour.
 - **The connected voice call, 12 B "both together"** (owner, picked 28 Dec 2026 night, put in 29 Dec; `CallPair.kt`): **white, no purple once the

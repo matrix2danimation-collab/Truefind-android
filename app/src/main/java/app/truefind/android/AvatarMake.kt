@@ -106,6 +106,36 @@ object AvatarMake {
     private val BODY_AT = floatArrayOf(
         1.0351f, -13.5f, -28.19f, 0.9657f, 11.76f, 21.23f, 0.8796f, 47.32f, 99.23f, 0.9708f, 7.96f, 23.93f, 1.0566f, -22.09f, -45.76f, 1.056f, -24.1f, -46.37f,
         0.8855f, 49.82f, 93.45f, 0.9634f, 14.95f, 24.16f, 0.882f, 43.69f, 97.33f, 0.9356f, 19.85f, 53.29f, 0.9907f, 19.76f, 3.65f, 0.9489f, 20.8f, 42.29f)
+    /** every neck about as long as the next (owner, 2 Jan 2027: "कोई लंबी नाड़ वाला … किसी की छोटी नाड़"): how much higher other clothes
+     *  are worn by each friend, and where their collar lies in the frame (friends down, clothes across) */
+    private val RISE = intArrayOf(
+        0, 9, 2, -5, -1, -1,
+        4, 7, 5, 2, 4, 4,
+        0, -2, 0, 0, 0, 0,
+        3, 6, 4, 0, 2, 2,
+        14, 24, 16, 7, 12, 12,
+        12, 23, 14, 6, 11, 11,
+        39, 36, 38, 37, 19, 16,
+        -3, -7, -4, -6, -3, -34,
+        -3, -6, -4, -5, -3, -26,
+        20, 16, 18, 16, -1, -9,
+        60, 55, 60, 55, 41, 27,
+        39, 34, 37, 35, 19, 9)
+    private val COLLAR = intArrayOf(
+        662, 697, 666, 620, 658, 658,
+        664, 692, 668, 627, 662, 662,
+        686, 708, 688, 652, 684, 684,
+        670, 699, 674, 632, 668, 668,
+        658, 695, 663, 616, 654, 654,
+        657, 694, 662, 614, 654, 654,
+        728, 690, 708, 710, 752, 626,
+        714, 672, 694, 694, 738, 601,
+        730, 690, 710, 712, 753, 627,
+        723, 683, 702, 704, 747, 614,
+        712, 671, 693, 691, 737, 596,
+        722, 680, 701, 702, 746, 611)
+    /** the neck begins here, under the jaw (so that no corner of it looks out beside a slim chin) */
+    private val NECK_AT = intArrayOf(555, 535, 579, 547, 534, 505, 550, 592, 604, 566, 492, 548)
     /** how much lower than the others this friend's face is, as a part of the frame's height */
     fun lift(l: Look) = HEAD_AT[(l.face + if (l.girl) 6 else 0) * 3 + 2] / H
 
@@ -132,7 +162,7 @@ object AvatarMake {
             val own = pieces.get("$name|$half|0") ?: Photos.assets!!.open("truefind/parts/$name.webp").use {
                 BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = if (half) 2 else 1 })
             }?.also { pieces.put("$name|$half|0", it) } ?: return null
-            if (tone == 0) own else tinted(own, tone, if ("back_" in name) part(name.replace("back_", "_"), half)?.bmp ?: own else own).also { pieces.put(key, it) }
+            if (tone == 0) own else tinted(own, tone, if ("back_" in name || "_lock_" in name) part(name.replace("back_", "_").replace("_lock_", "_hair_"), half)?.bmp ?: own else own).also { pieces.put(key, it) }
         }
         return Part(b, at[0] * k, (at[1] + dy) * k)
     }
@@ -184,6 +214,14 @@ object AvatarMake {
         val who = (l.face + if (l.girl) 6 else 0) * 3
         fun lay(a: FloatArray) = Matrix().apply { setScale(a[who], a[who]); postTranslate(a[who + 1] * k, (a[who + 2] + ROOM) * k) }
         val head = lay(HEAD_AT); val body = lay(BODY_AT)
+        // (the friend in the own clothes and hair stands as in the picture; else the clothes are fitted to this neck: a little
+        // taller and wider, their foot where it was)
+        val was = of((if (l.girl) TrueFindArt.women else TrueFindArt.men)[l.face])!!
+        val rise = if (l.top == was.top && l.hair == was.hair) 0 else RISE[who * 2 + l.top]
+        if (rise != 0) {
+            val foot = FLOOR + ROOM; val tall = foot - COLLAR[who * 2 + l.top]; val z = (tall + rise) / tall
+            body.postScale(1 + maxOf(z - 1, 0f) * .3f, z, (393 * BODY_AT[who] + BODY_AT[who + 1]) * k, foot * k)
+        }
         fun Canvas.on(m: Matrix, draw: Canvas.() -> Unit) { val at = save(); concat(m); draw(); restoreToCount(at) }
         fun put(x: Part?, m: Matrix) { if (x != null) c.on(m) { drawBitmap(x.bmp, x.x, x.y, p) } }
         val atop = PorterDuffXfermode(PorterDuff.Mode.SRC_ATOP)
@@ -205,12 +243,14 @@ object AvatarMake {
         fun n(i: Int) = ('a' + i).toString()
         val hairTone = HAIR_TONES[l.hairTone]; val topTone = TOP_TONES[l.topTone]
         val face = part("${s}_face_${n(l.face)}", half)
-        var hair = part("${s}_hair_${n(l.hair)}", half, hairTone); var hairBack = part("${s}_hairback_${n(l.hair)}", half, hairTone)
+        val hair = part("${s}_hair_${n(l.hair)}", half, hairTone); var hairBack = part("${s}_hairback_${n(l.hair)}", half, hairTone)
+        // (the part that falls over the clothes goes under the chin, so a collar is never cut by it)
+        var lock = part("${s}_lock_${n(l.hair)}", half, hairTone)
         // (how far down this hair reaches, in the whole frame's own numbers)
-        val reach = maxOf(hair?.let { it.y + it.bmp.height } ?: 0f, hairBack?.let { it.y + it.bmp.height } ?: 0f) / k
+        val reach = maxOf(lock?.let { it.y + it.bmp.height } ?: 0f, hairBack?.let { it.y + it.bmp.height } ?: 0f) / k
         if (l.girl && reach > 640 && l.hair != l.face) {
             val foot = (FLOOR - HEAD_AT[who + 2]) / HEAD_AT[who]
-            hair = bent(hair, k, foot, reach); hairBack = bent(hairBack, k, foot, reach)
+            lock = bent(lock, k, foot, reach); hairBack = bent(hairBack, k, foot, reach)
         }
         val neck = part("${s}_neck_${n(l.face)}${n(l.top)}", half); val top = part("${s}_body_${n(l.top)}", half, topTone); val topBack = part("${s}_bodyback_${n(l.top)}", half, topTone)
         val wears = !l.girl && l.wear > 0
@@ -218,13 +258,14 @@ object AvatarMake {
         put(topBack, body); put(hairBack, head); put(phonesBack, body)
         var at = c.saveLayer(null, null)
         // (the neck belongs to the clothes: each opening keeps the neck it was made for, in the face's own skin colour)
-        put(neck, body); shade(face, head, 14f, 11f, .32f); if (l.girl) shade(hair, head, 4f, 9f, .25f)
+        c.save(); c.clipRect(0f, NECK_AT[who / 3] * k, W * k, H * k); put(neck, body); c.restore()
+        shade(face, head, 14f, 11f, .32f); shade(lock, head, 4f, 9f, .25f)
         c.restoreToCount(at)
         at = c.saveLayer(null, null)
         put(top, body); put(part("${s}_bodyfix_${n(l.top)}", half), body)
-        shade(phones, body, 8f, 9f, .4f); if (l.girl) shade(hair, head, 4f, 9f, .25f)
+        shade(phones, body, 8f, 9f, .4f); shade(face, head, 10f, 10f, .22f); shade(lock, head, 4f, 9f, .3f)
         c.restoreToCount(at)
-        put(phones, body)
+        put(phones, body); put(lock, head)
         val box = BooleanArray(MW * MH)
         fun mark(x: Part?) {
             if (x == null) return
@@ -249,7 +290,7 @@ object AvatarMake {
         }
         val off = Paint(Paint.FILTER_BITMAP_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_OUT) }
         fun Canvas.one(x: Part?, m: Matrix, q: Paint = p) { if (x != null) on(m) { drawBitmap(x.bmp, x.x, x.y, q) } }
-        val cloth = map { one(topBack, body); one(phonesBack, body); one(neck, body); one(top, body); one(phones, body); one(face, head, off); one(hair, head, off) }
+        val cloth = map { one(topBack, body); one(phonesBack, body); one(neck, body); one(top, body); one(phones, body); one(face, head, off); one(hair, head, off); one(lock, head, off) }
         return Made(out, tiny(out), cloth, map { one(face, head) }, box)
     }
     private fun tiny(b: Bitmap): IntArray {
