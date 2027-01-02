@@ -19,6 +19,17 @@ object Heat {
     internal fun restDue(hot: Boolean, now: Long, touchedAt: Long, shownAt: Long): Boolean = hot && now - maxOf(touchedAt, shownAt) >= AFTER_MS
     /** the moving things hold still now */
     val rest: Boolean get() = hot && restDue(true, SystemClock.uptimeMillis(), AppHealth.touchedAt, shownAt)
+    /** the phone itself says it is severely hot */
+    val isHot: Boolean get() = hot
+    /**
+     * Every how many frames the moving things draw on a screen of [hz] frames a second (2 Jan 2027, "charging पर लगाने के
+     * बाद hang": his Xiaomi said "heat: severe" again, Home drawn ~38 times a second by its small moving things). Hot: at most
+     * ~30 a second, still moving; cool: as before (every frame at 60, ~45 a second on 90 / 120).
+     */
+    internal fun every(hz: Float, hot: Boolean): Int {
+        val usual = if (hz > 70f) Math.round(hz / 45f).coerceAtLeast(2) else 1
+        return if (hot) maxOf(usual, Math.round(hz / 30f)) else usual
+    }
     /** the app is on the screen (again) */
     fun shown() { shownAt = SystemClock.uptimeMillis() }
     fun init(ctx: Context) {

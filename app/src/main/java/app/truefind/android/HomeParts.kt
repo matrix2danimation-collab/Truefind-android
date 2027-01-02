@@ -76,7 +76,7 @@ object FrameGate {
     private var n = 0L
     private var lastAsk = 0L
     private var running = false
-    private var skip = 0
+    private var hz = 0f
     private val cb = object : android.view.Choreographer.FrameCallback {
         override fun doFrame(t: Long) {
             n++
@@ -85,10 +85,11 @@ object FrameGate {
     }
     /** true in the frames the moving things draw in (call from the main thread, in a frame) */
     fun on(v: View): Boolean {
-        if (skip == 0) skip = try {
-            @Suppress("DEPRECATION") val hz = (v.display ?: return true).refreshRate
-            if (hz > 70f) Math.round(hz / 45f).coerceAtLeast(2) else 1
-        } catch (e: Throwable) { 1 }
+        if (hz == 0f) hz = try {
+            @Suppress("DEPRECATION") val r = (v.display ?: return true).refreshRate
+            r
+        } catch (e: Throwable) { 60f }
+        val skip = Heat.every(hz, Heat.isHot)
         lastAsk = android.os.SystemClock.uptimeMillis()
         if (!running) { running = true; android.view.Choreographer.getInstance().postFrameCallback(cb) }
         return skip <= 1 || n % skip == 0L
