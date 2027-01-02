@@ -1629,6 +1629,7 @@ class MainActivity : ComponentActivity() {
     private fun startWalletPreview(scene: String) {
         walletPreviewing = true
         watchFrames()
+        Demo.on = true; Demo.girl = intent.getBooleanExtra("tf_girl", false)
         wallet.source = WalletDemo(scene)
         wallet.setShown(true, if (scene.startsWith("secret")) "app=secret" else "")
         // (the strips the real app shows)
