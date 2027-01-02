@@ -1,0 +1,350 @@
+--------- beginning of system
+01-02 05:29:06.884   519   536 V WindowManager: Sent Transition #76 createdAt=01-02 05:29:06.693 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=47 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=app.truefind.android/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{app.truefind.android/app.truefind.android.MainActivity} numActivities=0 lastActiveTime=554327 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{a001d71 Task{95972c9 #47 type=standard A=10192:app.truefind.android}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+01-02 05:29:06.884   519   536 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+01-02 05:29:06.885   519   536 V WindowManager:     info={id=76 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{a001d71 Task{95972c9 #47 type=standard A=10192:app.truefind.android}}} m=CLOSE f=NONE leash=Surface(name=Task=47)/@0xbd906f5 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{dda6856 Task{e6ed59f #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xfc76915 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{3b3678d token=android.os.Binder@d32f024})/@0xc221d12 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+01-02 05:29:06.887   832   862 V WindowManagerShell: onTransitionReady android.os.BinderProxy@a492c5d: {id=76 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@9be67cc} m=CLOSE f=NONE leash=Surface(name=Task=47)/@0x2bdd1a0 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@d7a8a15} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x2713159 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{3b3678d token=android.os.Binder@d32f024})/@0xb11511e sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+01-02 05:29:06.887   832   862 V WindowManagerShell: Playing animation for (#76)android.os.BinderProxy@a492c5d@0
+01-02 05:29:06.887   832   862 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@6858118
+01-02 05:29:06.887   832   862 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@4bd7771
+01-02 05:29:06.887   832   862 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@1767956
+01-02 05:29:06.888   832   862 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@6ee0dd7
+01-02 05:29:06.888   832   862 V ShellRecents: RecentsTransitionHandler.startAnimation: no controller found
+01-02 05:29:06.888   832   862 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@6dd96c4
+01-02 05:29:06.888   832   862 V WindowManagerShell:  try handler com.android.wm.shell.splitscreen.StageCoordinator@fe119ad
+01-02 05:29:06.888   832   862 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@178d4e2
+01-02 05:29:06.888   832   862 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=76 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@9be67cc} m=CLOSE f=NONE leash=Surface(name=Task=47)/@0x2bdd1a0 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@d7a8a15} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x2713159 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{3b3678d token=android.os.Binder@d32f024})/@0xb11511e sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+01-02 05:29:06.888   832   862 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x0 checks=[{atype=dream independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=ANY topActivity=null},{atype=home independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@8b597a8, appThread = android.app.IApplicationThread$Stub$Proxy@d76f2c1, debugName = LauncherToDream }}
+01-02 05:29:06.888   832   862 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@be25a66, appThread = android.app.IApplicationThread$Stub$Proxy@7cfc1a7, debugName = QuickstepLaunchHome }}
+01-02 05:29:06.888   832   862 V WindowManagerShell:  Delegate animation for #76 to null
+01-02 05:29:06.888   832   862 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultTransitionHandler@a1bb073
+01-02 05:29:06.888   832   862 V WindowManagerShell: start default transition animation, info = {id=76 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@9be67cc} m=CLOSE f=NONE leash=Surface(name=Task=47)/@0x2bdd1a0 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@d7a8a15} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x2713159 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{3b3678d token=android.os.Binder@d32f024})/@0xb11511e sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+01-02 05:29:06.889   832   862 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@d795b1b animAttr=0x10 type=CLOSE isEntrance=true
+01-02 05:29:06.889   832   862 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@8e865f6 animAttr=0x11 type=CLOSE isEntrance=false
+01-02 05:29:06.905   832   862 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@a1bb073
+01-02 05:29:06.906   832   867 W Looper  : Drained
+01-02 05:29:06.908   519  2415 D CompatibilityChangeReporter: Compat change id reported: 161252188; UID 10192; state: DISABLED
+01-02 05:29:06.910   519  2415 W ActivityTaskManager: callingPackage for (uid=2000, pid=10404) has no WPC
+01-02 05:29:06.911   519  2415 D CompatibilityChangeReporter: Compat change id reported: 265464455; UID 10192; state: DISABLED
+01-02 05:29:06.911   519  2415 D CompatibilityChangeReporter: Compat change id reported: 265452344; UID 10192; state: DISABLED
+01-02 05:29:06.911   519  2415 D CompatibilityChangeReporter: Compat change id reported: 266124927; UID 10192; state: DISABLED
+01-02 05:29:06.912   519  2415 D CompatibilityChangeReporter: Compat change id reported: 265451093; UID 10192; state: DISABLED
+01-02 05:29:06.912   519  2415 D CompatibilityChangeReporter: Compat change id reported: 265456536; UID 10192; state: DISABLED
+01-02 05:29:06.912   519  2415 D CompatibilityChangeReporter: Compat change id reported: 255940284; UID 10192; state: DISABLED
+01-02 05:29:06.912   519  2415 D CompatibilityChangeReporter: Compat change id reported: 236283604; UID 10192; state: DISABLED
+01-02 05:29:06.912   519  2415 D CompatibilityChangeReporter: Compat change id reported: 263959004; UID 10192; state: DISABLED
+01-02 05:29:06.912   519  2415 D CompatibilityChangeReporter: Compat change id reported: 264304459; UID 10192; state: DISABLED
+01-02 05:29:06.912   519  2415 D CompatibilityChangeReporter: Compat change id reported: 264301586; UID 10192; state: DISABLED
+01-02 05:29:06.912   519  2415 D CompatibilityChangeReporter: Compat change id reported: 254631730; UID 10192; state: DISABLED
+01-02 05:29:06.912   519  2415 D CompatibilityChangeReporter: Compat change id reported: 273509367; UID 10192; state: DISABLED
+01-02 05:29:06.913   519  2415 D CompatibilityChangeReporter: Compat change id reported: 263259275; UID 10192; state: DISABLED
+01-02 05:29:06.913   519  2415 D CompatibilityChangeReporter: Compat change id reported: 174042980; UID 10192; state: DISABLED
+01-02 05:29:06.913   519  2415 D CompatibilityChangeReporter: Compat change id reported: 174042936; UID 10192; state: DISABLED
+01-02 05:29:06.913   519  2415 D CompatibilityChangeReporter: Compat change id reported: 181136395; UID 10192; state: DISABLED
+01-02 05:29:06.913   519  2415 D CompatibilityChangeReporter: Compat change id reported: 194480991; UID 10192; state: ENABLED
+01-02 05:29:06.916   519  2415 D CompatibilityChangeReporter: Compat change id reported: 184838306; UID 10192; state: DISABLED
+01-02 05:29:06.916   519  2415 D CompatibilityChangeReporter: Compat change id reported: 185004937; UID 10192; state: DISABLED
+01-02 05:29:06.916   519  2415 D CompatibilityChangeReporter: Compat change id reported: 197654537; UID 10192; state: ENABLED
+01-02 05:29:06.917   519  2415 D CompatibilityChangeReporter: Compat change id reported: 205907456; UID 10192; state: ENABLED
+01-02 05:29:06.918   519  2415 I ActivityTaskManager: Add Task{95972c9 #47 type=standard A=10192:app.truefind.android} to hidden list because adding Task{30d6a9b #48 type=standard A=10192:app.truefind.android}
+--------- beginning of main
+01-02 05:29:06.920   832   873 D SplashScreenView: Build android.window.SplashScreenView{b6e1293 V.E...... ......ID 0,0-0,0}
+01-02 05:29:06.920   832   873 D SplashScreenView: Icon: view: null drawable: null size: 0
+01-02 05:29:06.920   832   873 D SplashScreenView: Branding: view: android.view.View{838e2d0 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+01-02 05:29:06.923   832   862 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#76)android.os.BinderProxy@a492c5d@0
+01-02 05:29:06.926   519  2415 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=app.truefind.android/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+01-02 05:29:06.927   519   539 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10192; state: DISABLED
+01-02 05:29:06.929   519  2486 D CompatibilityChangeReporter: Compat change id reported: 168419799; UID 10192; state: DISABLED
+01-02 05:29:06.929   519  2486 D CompatibilityChangeReporter: Compat change id reported: 273564678; UID 10192; state: DISABLED
+01-02 05:29:06.930   519   547 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10192; state: ENABLED
+01-02 05:29:06.932   519   536 V WindowManager: Finish Transition #76: created at 01-02 05:29:06.693 collect-started=0.03ms request-sent=0.091ms started=10.377ms ready=10.357ms sent=189.626ms finished=237.958ms
+01-02 05:29:06.939   335   335 D Zygote  : Forked child process 10407
+01-02 05:29:06.940   519  2487 W WindowManager: Exception thrown during dispatchAppVisibility Window{75d57ea u0 app.truefind.android/app.truefind.android.MainActivity EXITING}
+01-02 05:29:06.940   519  2487 W WindowManager: android.os.DeadObjectException
+01-02 05:29:06.940   519  2487 W WindowManager: 	at android.os.BinderProxy.transactNative(Native Method)
+01-02 05:29:06.940   519  2487 W WindowManager: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+01-02 05:29:06.940   519  2487 W WindowManager: 	at android.view.IWindow$Stub$Proxy.dispatchAppVisibility(IWindow.java:546)
+01-02 05:29:06.940   519  2487 W WindowManager: 	at com.android.server.wm.WindowState.sendAppVisibilityToClients(WindowState.java:3271)
+01-02 05:29:06.940   519  2487 W WindowManager: 	at com.android.server.wm.WindowContainer.sendAppVisibilityToClients(WindowContainer.java:1221)
+01-02 05:29:06.940   519  2487 W WindowManager: 	at com.android.server.wm.WindowToken.setClientVisible(WindowToken.java:409)
+01-02 05:29:06.940   519  2487 W WindowManager: 	at com.android.server.wm.ActivityRecord.setClientVisible(ActivityRecord.java:6946)
+01-02 05:29:06.940   519  2487 W WindowManager: 	at com.android.server.wm.ActivityRecord.postApplyAnimation(ActivityRecord.java:5637)
+01-02 05:29:06.940   519  2487 W WindowManager: 	at com.android.server.wm.ActivityRecord.commitVisibility(ActivityRecord.java:5580)
+01-02 05:29:06.940   519  2487 W WindowManager: 	at com.android.server.wm.Transition.finishTransition(Transition.java:1151)
+01-02 05:29:06.940   519  2487 W WindowManager: 	at com.android.server.wm.TransitionController.finishTransition(TransitionController.java:868)
+01-02 05:29:06.940   519  2487 W WindowManager: 	at com.android.server.wm.WindowOrganizerController.finishTransition(WindowOrganizerController.java:396)
+01-02 05:29:06.940   519  2487 W WindowManager: 	at android.window.IWindowOrganizerController$Stub.onTransact(IWindowOrganizerController.java:286)
+01-02 05:29:06.940   519  2487 W WindowManager: 	at com.android.server.wm.WindowOrganizerController.onTransact(WindowOrganizerController.java:181)
+01-02 05:29:06.940   519  2487 W WindowManager: 	at android.os.Binder.execTransactInternal(Binder.java:1344)
+01-02 05:29:06.940   519  2487 W WindowManager: 	at android.os.Binder.execTransact(Binder.java:1275)
+01-02 05:29:06.947   519  2487 I Process : Sending signal. PID: 10303 SIG: 9
+01-02 05:29:06.948   519   547 I ActivityManager: Start proc 10407:app.truefind.android/u0a192 for next-top-activity {app.truefind.android/app.truefind.android.MainActivity}
+01-02 05:29:06.966   519   899 D CoreBackPreview: Window{bce1577 u0 Splash Screen app.truefind.android}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@81c3c6f, mPriority=0, mIsAnimationCallback=false}
+01-02 05:29:06.968   519   539 W ActivityManager: setHasOverlayUi called on unknown pid: 10303
+01-02 05:29:06.972   832   862 V WindowManagerShell: Track 0 became idle
+01-02 05:29:06.978   832   862 V WindowManagerShell: All active transition animations finished
+01-02 05:29:06.978   832   862 W Looper  : Slow dispatch took 55ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.DefaultTransitionHandler$$ExternalSyntheticLambda0@14868da m=0
+01-02 05:29:06.978   832   862 W Looper  : Slow delivery took 54ms wmshell.main h=android.os.Handler c=com.android.wm.shell.bubbles.BubbleController$BubblesImpl$$ExternalSyntheticLambda5@e63410b m=0
+01-02 05:29:06.978   832   862 V WindowManagerShell: Transition requested: android.os.BinderProxy@7963be8 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=48 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=app.truefind.android/.MainActivity } baseActivity=ComponentInfo{app.truefind.android/app.truefind.android.MainActivity} topActivity=ComponentInfo{app.truefind.android/app.truefind.android.MainActivity} origActivity=null realActivity=ComponentInfo{app.truefind.android/app.truefind.android.MainActivity} numActivities=1 lastActiveTime=566774 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@ea86201} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{95438a6 app.truefind.android.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+01-02 05:29:07.016   519   603 D CompatibilityChangeReporter: Compat change id reported: 265195908; UID 10192; state: ENABLED
+01-02 05:29:07.017   519  2486 I ImeTracker: com.google.android.apps.nexuslauncher:11493f11: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+01-02 05:29:07.025   519  2486 I ImeTracker: com.google.android.apps.nexuslauncher:11493f11: onCancelled at PHASE_SERVER_SHOULD_HIDE
+01-02 05:29:07.026  1552  1552 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227 
+01-02 05:29:07.026  1552  1552 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+01-02 05:29:07.026  1552  1552 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=0 fieldName=null extras=null}, false)
+01-02 05:29:07.026  1552  1552 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+01-02 05:29:07.027  1552  1552 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+01-02 05:29:07.031  1642  1642 I GsaVoiceInteractionSrv: Handling ACTION_STOP_HOTWORD
+01-02 05:29:07.061   398   398 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+01-02 05:29:07.118   832   862 W Looper  : Drained
+01-02 05:29:07.162   832   862 V WindowManagerShell: onTransitionReady android.os.BinderProxy@7963be8: {id=77 t=OPEN f=0x0 trk=1 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@80e5039} m=OPEN f=NONE leash=Surface(name=Task=48)/@0x4fb3932 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@f9fb67e} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x910c683 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+01-02 05:29:07.162   832   862 V WindowManagerShell: Playing animation for (#77)android.os.BinderProxy@7963be8@1
+01-02 05:29:07.162   832   862 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@6858118
+01-02 05:29:07.162   832   862 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@4bd7771
+01-02 05:29:07.162   832   862 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@1767956
+01-02 05:29:07.162   832   862 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@6ee0dd7
+01-02 05:29:07.162   832   862 V ShellRecents: RecentsTransitionHandler.startAnimation: no controller found
+01-02 05:29:07.162   832   862 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@6dd96c4
+01-02 05:29:07.162   832   862 V WindowManagerShell:  try handler com.android.wm.shell.splitscreen.StageCoordinator@fe119ad
+01-02 05:29:07.163   832   862 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@178d4e2
+01-02 05:29:07.163   832   862 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=77 t=OPEN f=0x0 trk=1 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@80e5039} m=OPEN f=NONE leash=Surface(name=Task=48)/@0x4fb3932 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@f9fb67e} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x910c683 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+01-02 05:29:07.163   832   862 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x0 checks=[{atype=dream independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=ANY topActivity=null},{atype=home independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@8b597a8, appThread = android.app.IApplicationThread$Stub$Proxy@d76f2c1, debugName = LauncherToDream }}
+01-02 05:29:07.163   832   862 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@be25a66, appThread = android.app.IApplicationThread$Stub$Proxy@7cfc1a7, debugName = QuickstepLaunchHome }}
+01-02 05:29:07.163   832   862 V WindowManagerShell:  Delegate animation for #77 to null
+01-02 05:29:07.163   832   862 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultTransitionHandler@a1bb073
+01-02 05:29:07.163   832   862 V WindowManagerShell: start default transition animation, info = {id=77 t=OPEN f=0x0 trk=1 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@80e5039} m=OPEN f=NONE leash=Surface(name=Task=48)/@0x4fb3932 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@f9fb67e} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x910c683 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+01-02 05:29:07.163   832   862 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@7e1bc2c animAttr=0x13 type=OPEN isEntrance=false
+01-02 05:29:07.163   832   862 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@9c46f18 animAttr=0x12 type=OPEN isEntrance=true
+01-02 05:29:07.165   519   536 V WindowManager: Sent Transition #77 createdAt=01-02 05:29:06.913 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=48 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=app.truefind.android/.MainActivity } baseActivity=ComponentInfo{app.truefind.android/app.truefind.android.MainActivity} topActivity=ComponentInfo{app.truefind.android/app.truefind.android.MainActivity} origActivity=null realActivity=ComponentInfo{app.truefind.android/app.truefind.android.MainActivity} numActivities=1 lastActiveTime=566774 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{5ba4014 Task{30d6a9b #48 type=standard A=10192:app.truefind.android}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{34b90bd app.truefind.android.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+01-02 05:29:07.165   519   536 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+01-02 05:29:07.165   519   536 V WindowManager:     info={id=77 t=OPEN f=0x0 trk=1 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{5ba4014 Task{30d6a9b #48 type=standard A=10192:app.truefind.android}}} m=OPEN f=NONE leash=Surface(name=Task=48)/@0x6cd8e26 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{dda6856 Task{e6ed59f #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xfc76915 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+01-02 05:29:07.165   832   862 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@a1bb073
+01-02 05:29:07.197   832   862 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#77)android.os.BinderProxy@7963be8@1
+01-02 05:29:07.209   832   901 D EGL_emulation: app_time_stats: avg=7164.49ms min=7164.49ms max=7164.49ms count=1
+01-02 05:29:07.212   832   862 V WindowManagerShell: Track 1 became idle
+01-02 05:29:07.212   832   862 V WindowManagerShell: All active transition animations finished
+01-02 05:29:07.219   519   536 V WindowManager: Finish Transition #77: created at 01-02 05:29:06.913 collect-started=0.02ms request-sent=11.568ms started=92.251ms ready=186.935ms sent=246.039ms finished=293.934ms
+01-02 05:29:07.220  3835  3835 D SearchTargetUtil:  query= size=15
+01-02 05:29:07.221  3835  3835 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=jeff hershey cougar trail camera,group_id=web428537,response_id=0eca2adc-46b5-44ff-b68c-468ee9c6dc32,support_query_builder=false,} searchAction=jeff hershey cougar trail camera searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 88a5afac-6a37-4539-bbed-ff5c83f65482
+01-02 05:29:07.223  3835  3835 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAkGBwgHBgkIBwgKCgkLDRYPDQwMDRsUFRAWIB0iIiAdHx8kKDQsJCYxJx8fLT0tMTU3Ojo6Iys/RD84QzQ5OjcBCgoKDQwNGg8PGjclHyU3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3N//AABEIAEIAfAMBEQACEQEDEQH/xAAbAAEAAgMBAQAAAAAAAAAAAAAABAUCAwYHAf/EADQQAAIBAwMDAwIEBAcBAAAAAAECAwAEEQUSIQYTMSJBURRxB0JhgSMyUpEzQ2JyoaLRFf/EABoBAQADAQEBAAAAAAAAAAAAAAABAgMEBQb/xAAwEQACAgECBAQFBAIDAAAAAAAAAQIRAwQhEjFBUQUTcZEiYYGhsTLR8PHB4RRCsv/aAAwDAQACEQMRAD8A9xoBQCgFAKAUAoBQESy1PT9QknjsL61uZLdtkywzK5jb4YA8Hg+figJdAKAUAoBQCgFAKAUBhLIsSbnOBkDNQ3RWU1BWyh1zVXgeaPuCGKIZeQnGBjJOfYVlOTukePrtZk43iht+Sou+ukiWKPRrDuxOMpcXcjQrIPBKKFaR/vtAPsa6Y4nw8T2S6vZHqWsSUUt+y5mEHXV5HOBd6fFNDjLC2MqzAe5WORBvwOcK2eOAfFRFRnFyxyUq7NP8E+bTqcWvVUa7vry7ud//AMy3gtodm8S3AaeUAjIJhTAUFcEb5FPPIqZQ4UnJpXytpX6d/oV8+21CLdFbe9T395o8wu7+OSwbBlaKBra5dTwIwAzAI5/zQ2Qu4Y3EGtI6dynwJrs63ruvX5B54qHF/P6I2lXosRDqUF7YwzW7rDBDsKCRH/mh7calhGNoZCRkFT7Mar5UuFycVHn16LrJ8r702vmVhkjF87uum9vsuddr3LObrXWokmuI3sJkiDt2BYTJv2IXKCRn87QcEp+1ZXG6Uk3V7O9rq9ulmjytb8Lq67blhF+IB+oMc+kMAWGI4r2FplBGfWjFQD+is1bLBkceJLYp/wArHdFvbdZaLLKsM881lK7BVW9t3gDMeAAzAKxz8E1lTNoyUuTOgqCwoBQCgFAKAh6spawmABPp9qrP9JzaxXgkjiuoIH1bT5odwEzhSpflSykMu4e6kqMj3GaxjKnZ4GPUuOaOZ7tHL6JqzWl+TKn8C+uSGeRwZLeXndE/ucMCBnjAyKp454atfpfPhJ8WNPbo+vvV+ux9TpdT5ObbeE2t/VFjqct013JaSMjSSTIbMNgFcEMWGOQAAeT+1eR4THTYsWPW4015al5jV0+aS32uW1JcuvQ6NX5k5SwS34q4f3+n9EewEUmqyXrNlLofT3EaxtGqkAgeSfypjGeMj9+7xjUZc2Dy+FRcKyRaadpVf/rZ9Wnsc+hwQxTtNu7i7X87fc23Moe9ju3e3W1ETR2k6kNHGeMEnHBwG58DgD9eTTJY9O8CjJ5eJSyRe0pLe1Hur+r3fI2yXLIslrgpqLXJP59v8Gnak+u6asd9FdNCzEpG29guM7mc598cZ+PPJrZzeHw7UylgeJTS5qlfLhUfT/t1dt1slXh49RjSnxU/X6t/4J11cRXaQnTiGld2nPpDeEIIweCT4xXDoMWfw/LLJqtoxXB7yT9lfF9jbUOGpgo4+rv2X+qIthbgyzCdZj9fES4uEClXG1chQOAd2PHtXR4lq55IrJBxbwyVOHJp8TpvulG9nVPfcz0mCOP4aaUlun9P3ND6Urmz0WJdj3aR2lwFJw5kyZD8ZWJJD+4r19Dq8mqhmzylcZTagu0V+9/Y5cmOOGePFFbpfEexgYGBXQXPtAKAUAoBQGmeVVhlYYJjUkg/aqt7FJS2fDuzy4dURSEXT2Mlvp8qCWOXuiRo0YBgZEHKjDA5G4AEbiKq8L6Hk6jwmcbli3+XUquq4YLi7gFpKnev4th2HOSPVDKSPChspk+RJ54rp0U3GY8OUpKUJLZfZmUf1GuNp2oRmaxubeH+JczQ4QPkYBzjOeRgeMiubR+Gx00dRp8lPDN2lfR8/Stl9D1NTqXLy5x/Wti/g0XV9Ta0uxq1nsCsRm3bYNwwCBnJOCfJHnxXPHwzw/T4pY4wdSq3e9J3V1yvpW/sUXiGfJlTk6r5bX7lnJ0Bbx2sTaLfyWN6karI4XdFcMBgs8ZPBPng+/vXXly4danHNFSj916PmjSEHjp43T/PqTk6L0htOsE1BD9TawLF37ed4cn3PpIByfmt5Zm3Ls+jSf5Cxqkn0Ofuvw+u9PlnfSNViEMkgeKO4jbuQ+fDg8+T5Hjg581nqM2HM4+dG6TVdGnWzTT7J/J7oo7wpuL/AJ8mV9/aano959Q2/UbV7gM7RqXnjRc4GB5H29zXNl8Mw6jT8OJcDUZJLlG5dX1utr7FNP4i+P4/lb67GzTb1tM16x1jUE2WkjSd3uhk7HdwEkPGPSiBSDjG9j998Okem00MS5RSX15t+9nQpPLkllrn+DvNP6r0PUr1LOyvhLLJntN23Ec2BkiNyNr4AJ9JPg/FKL06suqECgFAKAUBW6rvtwt3Bw6cN8MPg/8AtZz23Rw6zix1lhzX3XzOA0u3tbbqg6dFEV0+YI0aA4MIfeAqkcgpIvpP5VlwPFaKXFG+x06fUR1GLjXNEjTOkDBd6xHbpIskRDox9KSP5RV+ExvLL4BlOKusjX6TWTi1svUkvbFtHt7qbuJLfzCG2DgqYI9rMzY8h2VWGfKhgODnMyn5kzDI1GLkjO3021h6bjmgUwyrf9ruQuY9y/UbfUFIDELxkgmqShcuFGLryONrctND0/v6IJbe4lS9SWZYpmmchikrKu8Z9QIUA/PPvzVFBR2OjE7gmyAyW2p6bq91cQsXF6sJSVyxh3LEHUewILOuR7eDiqri4XfMOXwuXY2wWuk2ejXV9caTBdyR3bIp7Kd1t0gVfUR8t5z4qYRdJPmUhOMsXHJGnUWhh0y3v7OWUWF04icztl7Q5wzbjn+XDAg5AIGOK2WSUU0UlgxtqcUSNetLXTJYhbdP2ksRTL3TSGKTPj/FCkg4wcswznz5ql09jqSrlsUvT8Z1frGLt26WkNiEunBlMjSja6R4duZMl2JccDaqgnmrXsXey52el1UqKAUAoBQHxgGUgjIPtQhpPZnnmvpDonWcV1OkiWbwQmEhcglXkaQA/Kjttt8kBsZwahKk6M8OCOKMlj67+xYdSdWLp19aW1rPBu7wWRWOe82OIV/1Ec54wdg/NipSbLQg5Efq7qHTfpNMm725TN3gQCcZVo8EDndufG3Gcg/BrTArnb5IzcXJUzOGZJOltokUkX4d+eVU3PBI9gR4qHtl+pnOL8txSNc6yS9MWjQyND29Rml7q+YsyTbG+24r+nPxVdpT37j4o40l0osbi9W86duphCkNys6C8RB/LKrpkn9MAEE/lxULaW5abcov0Mba2mv+nriG12bmve4hkYhTsmDEZAP9JHjzVpv42ymOLWJRfYr9VuraGyg0aKZblo5mmvHjGQrEs+0AZ9RY8LycDnyMo7y4mdOKF7dEY6RbazbpEml6gjqm0NFHcJNCnjKsG9SAcjCE+P2qtpk8UK5OzKaWOT8Q9LGmFSBLJ3ynjHak7v8A2+mzj82PfNFyLQ/Rb7nfUAoBQCgFAKArdf0eDW7D6WeSSJlkWWKaLG+Jx4IyCD7gggggkHzROiU2naKaz6B0eGzmgvFa9kmQxtLKFXannYqqAFX9AOTyckUe5nkgsiV9ORQan+Gbu5db+S9QHcizlVkVgMK5cDLMBnDE55zyealzlVGOZZ3Tg1/PsUbdIajBMwuLq6t5G5E01tEyg5znciYB/Ugj5qfPlzf4OfzcqfxRojXnTera
+01-02 05:29:07.224  3835  3835 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=quadrantids meteor shower,group_id=web428537,response_id=0eca2adc-46b5-44ff-b68c-468ee9c6dc32,support_query_builder=false,} searchAction=quadrantids meteor shower searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 762531d2-433c-408b-84c7-2132d9d90b00
+01-02 05:29:07.224  3835  3835 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=minnesota millionaire raffle numbers,group_id=web428537,response_id=0eca2adc-46b5-44ff-b68c-468ee9c6dc32,support_query_builder=false,} searchAction=minnesota millionaire raffle numbers searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 2f7d2778-ed9a-44c3-b940-de987a9bef16
+01-02 05:29:07.224  3835  3835 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=democratic congress,group_id=web428537,response_id=0eca2adc-46b5-44ff-b68c-468ee9c6dc32,support_query_builder=false,} searchAction=democratic congress searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 5d4b970f-7d79-490a-901a-163a25b0e5c7
+01-02 05:29:07.224  3835  3835 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=rose bowl college football game,group_id=web428537,response_id=0eca2adc-46b5-44ff-b68c-468ee9c6dc32,support_query_builder=false,} searchAction=rose bowl college football game searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 51991a40-69fd-461b-b166-c37d06067725
+01-02 05:29:07.224  3835  3835 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=pasadena california flooding,group_id=web428537,response_id=0eca2adc-46b5-44ff-b68c-468ee9c6dc32,support_query_builder=false,} searchAction=pasadena california flooding searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 1aa37031-de83-49d3-aac8-211d5ac7662b
+01-02 05:29:07.224  3835  3835 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=jetblue plane crash fort lauderdale,group_id=web428537,response_id=0eca2adc-46b5-44ff-b68c-468ee9c6dc32,support_query_builder=false,} searchAction=jetblue plane crash fort lauderdale searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: ed2eaf8b-4fcc-4b56-927e-7dabec4de09e
+01-02 05:29:07.224  3835  3835 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=dare nijaat drama last episode,group_id=web428537,response_id=0eca2adc-46b5-44ff-b68c-468ee9c6dc32,support_query_builder=false,} searchAction=dare nijaat drama last episode searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 742e8d90-ca9f-4c9e-a79f-6070604f6f96
+01-02 05:29:07.224  3835  3835 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=new california laws 2027,group_id=web428537,response_id=0eca2adc-46b5-44ff-b68c-468ee9c6dc32,support_query_builder=false,} searchAction=new california laws 2027 searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 2296556e-ce85-4f71-92d8-739060119a9f
+01-02 05:29:07.225  3835  3835 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=samsung galaxy s27 ultra,group_id=web428537,response_id=0eca2adc-46b5-44ff-b68c-468ee9c6dc32,support_query_builder=false,} searchAction=samsung galaxy s27 ultra searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: f289a32d-1bba-4406-9be7-de09a12c82ae
+01-02 05:29:07.225  3835  3835 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=aew dynamite results,group_id=web428537,response_id=0eca2adc-46b5-44ff-b68c-468ee9c6dc32,support_query_builder=false,} searchAction=aew dynamite results searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: ec9a6119-56d7-43bb-be6b-0b4bd30fa314
+01-02 05:29:07.225  3835  3835 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=tsa precheck id,group_id=web428537,response_id=0eca2adc-46b5-44ff-b68c-468ee9c6dc32,support_query_builder=false,} searchAction=tsa precheck id searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: f4e4b761-fe67-4a63-ac5f-4b3f1b52784e
+01-02 05:29:07.225  3835  3835 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=baby otter saved by veterinarian,group_id=web428537,response_id=0eca2adc-46b5-44ff-b68c-468ee9c6dc32,support_query_builder=false,} searchAction=baby otter saved by veterinarian searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 49143ccc-fa24-4234-b100-8f5894a9850d
+01-02 05:29:07.225  3835  3835 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=ohio state buckeyes football,group_id=web428537,response_id=0eca2adc-46b5-44ff-b68c-468ee9c6dc32,support_query_builder=false,} searchAction=ohio state buckeyes football searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 5bf9d085-abd0-41a4-b0d1-6977710a8b8d
+01-02 05:29:07.259   398   398 E BpTransactionCompletedListener: Failed to transact (-32)
+01-02 05:29:07.465 10407 10407 I ruefind.android: Late-enabling -Xcheck:jni
+01-02 05:29:07.495 10407 10407 I ruefind.android: Using CollectorTypeCC GC.
+01-02 05:29:07.496   832   901 D EGL_emulation: app_time_stats: avg=11082.84ms min=11082.84ms max=11082.84ms count=1
+01-02 05:29:07.496 10407 10407 W ruefind.android: Unexpected CPU variant for x86: x86_64.
+01-02 05:29:07.496 10407 10407 W ruefind.android: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+01-02 05:29:07.581   418   432 I adbd    : jdwp connection from 10407
+01-02 05:29:07.598 10407 10407 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10192; state: ENABLED
+01-02 05:29:07.599 10407 10407 D CompatibilityChangeReporter: Compat change id reported: 242716250; UID 10192; state: ENABLED
+01-02 05:29:07.610   519  2487 D CompatibilityChangeReporter: Compat change id reported: 170503758; UID 10192; state: ENABLED
+01-02 05:29:07.614 10407 10407 W ziparchive: Unable to open '/data/app/~~PaE8d9euxAvNlsOE2FX_9g==/app.truefind.android-CO38Rp2AZCZJu9gBbuAMsA==/base.dm': No such file or directory
+01-02 05:29:07.614 10407 10407 W ziparchive: Unable to open '/data/app/~~PaE8d9euxAvNlsOE2FX_9g==/app.truefind.android-CO38Rp2AZCZJu9gBbuAMsA==/base.dm': No such file or directory
+01-02 05:29:07.823 10407 10407 D nativeloader: Configuring clns-6 for other apk /data/app/~~PaE8d9euxAvNlsOE2FX_9g==/app.truefind.android-CO38Rp2AZCZJu9gBbuAMsA==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~PaE8d9euxAvNlsOE2FX_9g==/app.truefind.android-CO38Rp2AZCZJu9gBbuAMsA==/lib/x86_64:/data/app/~~PaE8d9euxAvNlsOE2FX_9g==/app.truefind.android-CO38Rp2AZCZJu9gBbuAMsA==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/app.truefind.android
+01-02 05:29:07.830 10407 10407 V GraphicsEnvironment: Currently set values for:
+01-02 05:29:07.830 10407 10407 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+01-02 05:29:07.830 10407 10407 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+01-02 05:29:07.831 10407 10407 V GraphicsEnvironment: ANGLE GameManagerService for app.truefind.android: false
+01-02 05:29:07.831 10407 10407 V GraphicsEnvironment: app.truefind.android is not listed in per-application setting
+01-02 05:29:07.831 10407 10407 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+01-02 05:29:07.839 10407 10407 D CompatibilityChangeReporter: Compat change id reported: 183155436; UID 10192; state: ENABLED
+01-02 05:29:07.847 10407 10407 D SessionsDependencies: Dependency to CRASHLYTICS added.
+01-02 05:29:07.851 10407 10407 I FirebaseApp: Device unlocked: initializing all Firebase APIs for app [DEFAULT]
+01-02 05:29:07.855 10407 10407 D CompatibilityChangeReporter: Compat change id reported: 3400644; UID 10192; state: ENABLED
+01-02 05:29:07.856 10407 10407 I FirebaseCrashlytics: Initializing Firebase Crashlytics 19.4.4 for app.truefind.android
+01-02 05:29:07.865 10407 10407 D SessionsDependencies: Subscriber CRASHLYTICS registered.
+01-02 05:29:07.886 10407 10426 D CompatibilityChangeReporter: Compat change id reported: 194532703; UID 10192; state: ENABLED
+01-02 05:29:07.886 10407 10426 D CompatibilityChangeReporter: Compat change id reported: 253665015; UID 10192; state: ENABLED
+01-02 05:29:07.887   519  2487 D CompatibilityChangeReporter: Compat change id reported: 271850009; UID 10192; state: ENABLED
+01-02 05:29:07.887   519  2487 D CompatibilityChangeReporter: Compat change id reported: 253665015; UID 10192; state: ENABLED
+01-02 05:29:07.887   519  2487 D CompatibilityChangeReporter: Compat change id reported: 194532703; UID 10192; state: ENABLED
+01-02 05:29:07.892 10407 10407 D FirebaseSessions: Initializing Firebase Sessions SDK.
+01-02 05:29:07.899 10407 10431 I FirebaseCrashlytics: No version control information found
+01-02 05:29:07.903 10407 10407 I FirebaseInitProvider: FirebaseApp initialization successful
+01-02 05:29:07.906   519  2487 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 10407
+01-02 05:29:07.920 10407 10439 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+01-02 05:29:07.922 10407 10439 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+01-02 05:29:07.924 10407 10439 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+01-02 05:29:07.967 10407 10429 D LifecycleServiceBinder: Binding service to application.
+01-02 05:29:07.973 10407 10444 D CompatibilityChangeReporter: Compat change id reported: 160794467; UID 10192; state: ENABLED
+01-02 05:29:07.974   519  2487 D CompatibilityChangeReporter: Compat change id reported: 261072174; UID 10192; state: ENABLED
+01-02 05:29:07.997 10407 10407 I TFDBG   : boot start 45 ms
+01-02 05:29:07.999 10407 10407 I TFDBG   : boot content 1 ms
+01-02 05:29:08.009 10407 10407 D CompatibilityChangeReporter: Compat change id reported: 210923482; UID 10192; state: ENABLED
+01-02 05:29:08.037 10407 10407 D CompatibilityChangeReporter: Compat change id reported: 171228096; UID 10192; state: ENABLED
+01-02 05:29:08.055 10407 10407 I TFDBG   : boot explore 56 ms
+01-02 05:29:08.128 10407 10407 I TFDBG   : boot secret 73 ms
+01-02 05:29:08.139 10407 10407 I TFDBG   : boot page nav 8 ms
+01-02 05:29:08.196 10407 10407 I TFDBG   : boot page home 58 ms
+01-02 05:29:08.204 10407 10407 I TFDBG   : boot page profile 8 ms
+01-02 05:29:08.207 10407 10407 I TFDBG   : boot page verify 3 ms
+01-02 05:29:08.263 10407 10407 I TFDBG   : boot page open chat 56 ms
+01-02 05:29:08.268 10407 10407 I TFDBG   : boot page dash 5 ms
+01-02 05:29:08.271 10407 10407 I TFDBG   : boot page earn 3 ms
+01-02 05:29:08.279 10407 10407 I TFDBG   : boot page recent 8 ms
+01-02 05:29:08.285 10407 10407 I TFDBG   : boot pages 158 ms
+01-02 05:29:08.288 10407 10407 I TFDBG   : boot calls 3 ms
+01-02 05:29:08.318 10407 10407 I TFDBG   : boot wallet 29 ms
+01-02 05:29:08.320 10407 10407 I TFDBG   : boot dance 3 ms
+01-02 05:29:08.323   832   832 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+01-02 05:29:08.335 10407 10407 I TFDBG   : boot status 15 ms
+01-02 05:29:08.338 10407 10407 I TFDBG   : boot status 3 ms
+01-02 05:29:08.341 10407 10407 I TFDBG   : boot live 3 ms
+01-02 05:29:08.343 10407 10407 I TFDBG   : boot login 2 ms
+01-02 05:29:08.367 10407 10407 I TFWALLET: asked getWallet:secret x1
+01-02 05:29:08.367 10407 10407 I TFWALLET: asked getRequestCredits:truefind x1
+01-02 05:29:08.367 10407 10407 I TFWALLET: asked getWallet:truefind x1
+01-02 05:29:08.375 10407 10407 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+01-02 05:29:08.375 10407 10407 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+01-02 05:29:08.376 10407 10431 D SessionLifecycleClient: Queued message 1. Queue size 1
+01-02 05:29:08.380 10407 10407 D CompatibilityChangeReporter: Compat change id reported: 237531167; UID 10192; state: DISABLED
+01-02 05:29:08.381 10407 10407 W OpenGLRenderer: Unknown dataspace 0
+01-02 05:29:08.419   519  2487 D CoreBackPreview: Window{39f5874 u0 app.truefind.android/app.truefind.android.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@c46e1e3, mPriority=0, mIsAnimationCallback=false}
+01-02 05:29:08.473 10407 10437 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+01-02 05:29:08.487   134   134 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+01-02 05:29:08.488 10407 10437 I Gralloc4: mapper 4.x is not supported
+--------- beginning of kernel
+01-02 05:29:08.687     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+01-02 05:29:09.189 10407 10407 D SessionLifecycleService: Service created on process 10407
+01-02 05:29:09.189   519   536 W ziparchive: Unable to open '/data/app/~~PaE8d9euxAvNlsOE2FX_9g==/app.truefind.android-CO38Rp2AZCZJu9gBbuAMsA==/base.dm': No such file or directory
+01-02 05:29:09.189 10407 10407 D SessionLifecycleService: Service bound to new client on process 10407
+01-02 05:29:09.190   519   536 I ActivityTaskManager: Displayed app.truefind.android/.MainActivity for user 0: +2s279ms
+01-02 05:29:09.194 10407 10471 D SessionLifecycleService: App has not yet foregrounded. Using previously stored session.
+01-02 05:29:09.195 10407 10471 D SessionLifecycleService: Client android.os.Messenger@41292b9 bound at 569045. Clients: 1
+01-02 05:29:09.197   519  2415 D ConnectivityService: requestNetwork for uid/pid:10192/10407 activeRequest: null callbackRequest: 235 [NetworkRequest [ REQUEST id=236, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: app.truefind.android UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+01-02 05:29:09.198   519   751 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=236, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: app.truefind.android UnderlyingNetworks: Null] ]
+01-02 05:29:09.198   519   751 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=236, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: app.truefind.android UnderlyingNetworks: Null] ]
+01-02 05:29:09.198   519   751 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=236, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: app.truefind.android UnderlyingNetworks: Null] ]
+01-02 05:29:09.198   519   751 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=236, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: app.truefind.android UnderlyingNetworks: Null] ]
+01-02 05:29:09.198   519   758 D ConnectivityService: NetReassign [236 : null → 100] [c 0] [a 0] [i 1]
+01-02 05:29:09.221 10407 10421 I OpenGLRenderer: Davey! duration=1283ms; Flags=1, FrameTimelineVsyncId=32025, IntendedVsync=567774854831, Vsync=568241521479, InputEventId=0, HandleInputStart=568243731810, AnimationStart=568243735116, PerformTraversalsStart=568244029449, DrawStart=568370210307, FrameDeadline=567791521497, FrameInterval=568243624970, FrameStartTime=16666666, SyncQueued=568379525838, SyncStart=568379734575, IssueDrawCommandsStart=568381190922, SwapBuffers=568944475946, FrameCompleted=569058348405, DequeueBufferDuration=6488, QueueBufferDuration=477083, GpuCompleted=569058348405, SwapBuffersCompleted=569040012867, DisplayPresentTime=2609478422393434696, CommandSubmissionCompleted=568944475946, 
+01-02 05:29:09.222   832   872 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@b915bfc
+01-02 05:29:09.223   519  2486 W InputManager-JNI: Input channel object 'bce1577 Splash Screen app.truefind.android (client)' was disposed without first being removed with the input manager!
+01-02 05:29:09.224   519  2487 D CoreBackPreview: Window{bce1577 u0 Splash Screen app.truefind.android EXITING}: Setting back callback null
+01-02 05:29:09.224 10407 10462 I TFDBG   : slow frame #1 total=1283ms anim=0 layout=126 draw=9 sync=1 issue=563 swap=95 gpu=113
+01-02 05:29:09.228  3835  3940 D OneSearchSuggestProvider: Shut down the binder channel
+01-02 05:29:09.228  3835  3855 I IPCThreadState: oneway function results for code 2 on binder at 0x77dd948f6d80 will be dropped but finished with status UNKNOWN_TRANSACTION
+01-02 05:29:09.233  1019  1303 D BtGatt.ScanManager: uid 10131 isForeground true scanMode -1
+01-02 05:29:09.233  1019  1303 D BtGatt.ScanManager: uid 10131 isForeground true scanMode 1
+01-02 05:29:09.233  3835  3884 I ImeTracker: com.google.android.apps.nexuslauncher:490894f9: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+01-02 05:29:09.234  1019  1303 D BtGatt.ScanManager: uid 10131 isForeground true scanMode -1
+01-02 05:29:09.234   519  1696 I ImeTracker: com.google.android.apps.nexuslauncher:490894f9: onCancelled at PHASE_SERVER_SHOULD_HIDE
+01-02 05:29:09.234 10407 10407 I Choreographer: Skipped 42 frames!  The application may be doing too much work on its main thread.
+01-02 05:29:09.270   832   901 D EGL_emulation: app_time_stats: avg=1029.99ms min=107.84ms max=1952.13ms count=2
+01-02 05:29:09.363 10407 10421 I OpenGLRenderer: Davey! duration=830ms; Flags=0, FrameTimelineVsyncId=32093, IntendedVsync=568374854807, Vsync=569074854779, InputEventId=0, HandleInputStart=569091426688, AnimationStart=569091433634, PerformTraversalsStart=569120592278, DrawStart=569121438858, FrameDeadline=569091521445, FrameInterval=569090353861, FrameStartTime=16666666, SyncQueued=569122362698, SyncStart=569122396545, IssueDrawCommandsStart=569122482107, SwapBuffers=569132062542, FrameCompleted=569205610353, DequeueBufferDuration=5091, QueueBufferDuration=6277704, GpuCompleted=569205543721, SwapBuffersCompleted=569205610353, DisplayPresentTime=7924010872336759221, CommandSubmissionCompleted=569132062542, 
+01-02 05:29:09.364 10407 10462 I TFDBG   : slow frame #2 total=830ms anim=29 layout=0 draw=0 sync=0 issue=9 swap=73 gpu=73
+01-02 05:29:09.372   832   901 D EGL_emulation: app_time_stats: avg=1876.49ms min=1876.49ms max=1876.49ms count=1
+01-02 05:29:09.394 10407 10407 D SessionLifecycleClient: Connected to SessionLifecycleService. Queue size 1
+01-02 05:29:09.395 10407 10431 D SessionLifecycleClient: Sending lifecycle 1 to service
+01-02 05:29:09.395 10407 10471 D SessionLifecycleService: Activity foregrounding at 569251.
+01-02 05:29:09.396 10407 10471 D SessionLifecycleService: Cold start detected.
+01-02 05:29:09.396 10407 10471 D SessionLifecycleService: Generated new session.
+01-02 05:29:09.397 10407 10471 D SessionLifecycleService: Broadcasting new session
+01-02 05:29:09.398 10407 10427 D SessionFirelogPublisher: Data Collection is enabled for at least one Subscriber
+01-02 05:29:09.407   519  2487 D CompatibilityChangeReporter: Compat change id reported: 214016041; UID 10192; state: ENABLED
+01-02 05:29:09.407   519  2487 I ImeTracker: app.truefind.android:43a7b259: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+01-02 05:29:09.407   519  2487 I ImeTracker: app.truefind.android:43a7b259: onCancelled at PHASE_SERVER_SHOULD_HIDE
+01-02 05:29:09.409  1552  1552 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227 
+01-02 05:29:09.411  1552  1552 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+01-02 05:29:09.411  1552  1552 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.truefind.android fieldId=0 fieldName=null extras=null}, false)
+01-02 05:29:09.411  1552  1552 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+01-02 05:29:09.411  1552  1552 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+01-02 05:29:09.448 10407 10427 D EventGDTLogger: Session Event Type: SESSION_START
+01-02 05:29:09.449 10407 10427 D SessionFirelogPublisher: Successfully logged Session Start event.
+01-02 05:29:09.477 10407 10407 D SessionLifecycleClient: Session update received.
+01-02 05:29:09.480 10407 10429 D SessionLifecycleClient: Notified CRASHLYTICS of new session 2c47d76b33db4dd5a332dd8e1c78c742
+01-02 05:29:09.544 10407 10462 I TFDBG   : slow frame #3 total=266ms anim=0 layout=50 draw=11 sync=0 issue=14 swap=31 gpu=45
+01-02 05:29:10.400 10407 10407 I TFDBG   : frames so far 3 (slow >100ms: 3, worst 1283ms)
+01-02 05:29:10.408 10407 10407 I TFCUT   : looked at | secret-plan/gplan-pending | 23 texts
+01-02 05:29:10.408 10407 10407 I TFLOOK  : B | secret-plan/gplan-pending |  | 411x842 | #FFFFFF | 0,49
+01-02 05:29:10.409 10407 10407 I TFLOOK  : B | secret-plan/gplan-pending | Back | 40x40 | #FFFFFF r0 | 16,59
+01-02 05:29:10.409 10407 10407 I TFLOOK  : T | secret-plan/gplan-pending | Wallet | 22.0 | Fredoka | #1B192C | on #FFFFFF | 68,66
+01-02 05:29:10.409 10407 10407 I TFLOOK  : B | secret-plan/gplan-pending | Transaction history | 40x40 | #FFFFFF r0 | 355,59
+01-02 05:29:10.410 10407 10407 I TFLOOK  : T | secret-plan/gplan-pending | Reconnects left | 15.0 | LatoB | #EBFFFFFF | on #5231D9>#6C4BFF>#814CFF r22 | 34,129
+01-02 05:29:10.410 10407 10407 I TFLOOK  : T | secret-plan/gplan-pending | 5 | 32.0 | LatoB | #FFFFFF | on #5231D9>#6C4BFF>#814CFF r22 | 34,149
+01-02 05:29:10.411 10407 10407 I TFLOOK  : T | secret-plan/gplan-pending | tokens | 15.0 | LatoB | #EBFFFFFF | on #5231D9>#6C4BFF>#814CFF r22 | 61,161
+01-02 05:29:10.411 10407 10407 I TFLOOK  : T | secret-plan/gplan-pending | Weekly plan · ends 7 Jan, 5:29 AM | 14.0 | LatoB | #FFFFFF | on #1AFFFFFF r16 | 69,211
+01-02 05:29:10.412 10407 10407 I TFLOOK  : T | secret-plan/gplan-pending | ￼Coins | 15.0 | LatoB | #646478 | on #F1EDFF r999 | 20,276
+01-02 05:29:10.412 10407 10407 I TFLOOK  : T | secret-plan/gplan-pending | Reconnect | 15.0 | LatoB | #6C4BFF | on #FFFFFF r999 | 206,276
+01-02 05:29:10.412 10407 10407 I TFLOOK  : B | secret-plan/gplan-pending | Reconnect | 186x38 | #FFFFFF r999 | 206,276
+01-02 05:29:10.412 10407 10407 I TFLOOK  : T | secret-plan/gplan-pending | Plans | 20.0 | Fredoka | #1B192C | on #FFFFFF | 16,338
+01-02 05:29:10.412 10407 10407 I TFLOOK  : T | secret-plan/gplan-pending | Unlimited chat · voice & video call back | 14.0 | LatoB | #15803D | on #FFFFFF | 66,368
+01-02 05:29:10.413 10407 10407 I TFLOOK  : B | secret-plan/gplan-pending | Daily plan, 1 day, 36 coins, 3 | 383x78 | TicketBg | 14,402
+01-02 05:29:10.413 10407 10407 I TFLOOK  : T | secret-plan/gplan-pending | Daily | 18.0 | LatoB | #1B192C | on TicketBg | 32,420
+01-02 05:29:10.413 10407 10407 I TFLOOK  : T | secret-plan/gplan-pending | 1 day | 14.0 | Lato | #646478 | on TicketBg | 32,445
+01-02 05:29:10.413 10407 10407 I TFLOOK  : T | secret-plan/gplan-pending | 36 ￼ | 22.0 | LatoB | #1B192C | on TicketBg | 289,418
+01-02 05:29:10.414 10407 10407 I TFLOOK  : T | secret-plan/gplan-pending | 3 tokens | 15.0 | LatoB | #1B192C | on TicketBg | 319,446
+01-02 05:29:10.414 10407 10407 I TFLOOK  : B | secret-plan/gplan-pending | Weekly plan, 7 days, 149 coins | 383x78 | TicketBg | 14,492
+01-02 05:29:10.414 10407 10407 I TFLOOK  : T | secret-plan/gplan-pending | Weekly | 18.0 | LatoB | #1B192C | on TicketBg | 32,510
+01-02 05:29:10.414 10407 10407 I TFLOOK  : T | secret-plan/gplan-pending | Most popular | 11.0 | LatoB | #FFFFFF | on #6C4BFF r999 | 102,512
+01-02 05:29:10.415 10407 10407 I TFLOOK  : T | secret-plan/gplan-pending | 7 days | 14.0 | Lato | #646478 | on TicketBg | 32,535
+01-02 05:29:10.415 10407 10407 I TFLOOK  : T | secret-plan/gplan-pending | 149 ￼ | 22.0 | LatoB | #1B192C | on TicketBg | 289,508
+01-02 05:29:10.415 10407 10407 I TFLOOK  : T | secret-plan/gplan-pending | 8 tokens | 15.0 | LatoB | #1B192C | on TicketBg | 319,536
+01-02 05:29:10.415 10407 10407 I TFLOOK  : B | secret-plan/gplan-pending | Monthly plan, 30 days, 339 coi | 383x78 | TicketBg | 14,582
+01-02 05:29:10.416 10407 10407 I TFLOOK  : T | secret-plan/gplan-pending | Monthly | 18.0 | LatoB | #1B192C | on TicketBg | 32,601
+01-02 05:29:10.416 10407 10407 I TFLOOK  : T | secret-plan/gplan-pending | 30 days | 14.0 | Lato | #646478 | on TicketBg | 32,626
+01-02 05:29:10.416 10407 10407 I TFLOOK  : T | secret-plan/gplan-pending | 339 ￼ | 22.0 | LatoB | #1B192C | on TicketBg | 289,598
+01-02 05:29:10.416 10407 10407 I TFLOOK  : T | secret-plan/gplan-pending | 15 tokens | 15.0 | LatoB | #1B192C | on TicketBg | 315,627
+01-02 05:29:10.417 10407 10407 I TFLOOK  : T | secret-plan/gplan-pending | Paid with your True Find coins | 13.0 | Lato | #646478 | on #FFFFFF | 130,675
+01-02 05:29:10.922   519  3258 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+01-02 05:29:11.105 10407 10437 D EGL_emulation: app_time_stats: avg=640.38ms min=165.62ms max=1582.83ms count=3
+01-02 05:29:11.156 10407 10462 I TFDBG   : slow frame #4 total=216ms anim=0 layout=13 draw=3 sync=0 issue=122 swap=44 gpu=58
+01-02 05:29:11.181 10407 10462 I TFDBG   : slow frame #5 total=220ms anim=1 layout=0 draw=0 sync=0 issue=8 swap=42 gpu=42
+01-02 05:29:12.403 10407 10477 D CompatibilityChangeReporter: Compat change id reported: 247079863; UID 10192; state: ENABLED
+01-02 05:29:12.418 10407 10407 I TFDBG   : frames so far 5 (slow >100ms: 5, worst 1283ms)
+01-02 05:29:12.424 10407 10407 I TFCUT   : secret-plan/gplan-pending | cut right 21px | "3 tokens"
+01-02 05:29:12.424 10407 10407 I TFCUT   : secret-plan/gplan-pending | cut right 21px | "15 tokens"
+01-02 05:29:12.428 10407 10407 I TFLOOK  : T | secret-plan/gplan-pending | Payment pending — your plan starts as so | 14.0 | Lato | #1B192C | on #F1EDFF r16 | 14,338
+01-02 05:29:12.428 10407 10407 I TFLOOK  : T | secret-plan/gplan-pending | Plans | 20.0 | Fredoka | #1B192C | on #FFFFFF | 16,424
+01-02 05:29:12.428 10407 10407 I TFLOOK  : T | secret-plan/gplan-pending | Unlimited chat · voice & video call back | 14.0 | LatoB | #15803D | on #FFFFFF | 66,454
+01-02 05:29:12.428 10407 10407 I TFLOOK  : B | secret-plan/gplan-pending | Daily plan, 1 day, 36 coins, 3 | 383x78 | TicketBg | 14,488
+01-02 05:29:12.428 10407 10407 I TFLOOK  : T | secret-plan/gplan-pending | Daily | 18.0 | LatoB | #1B192C | on TicketBg | 32,506
+01-02 05:29:12.429 10407 10407 I TFLOOK  : T | secret-plan/gplan-pending | 1 day | 14.0 | Lato | #646478 | on TicketBg | 32,531
+01-02 05:29:12.429 10407 10407 I TFLOOK  : T | secret-plan/gplan-pending | 36 ￼ | 22.0 | LatoB | #1B192C | on TicketBg | 289,504
+01-02 05:29:12.429 10407 10407 I TFLOOK  : T | secret-plan/gplan-pending | 3 tokens | 15.0 | LatoB | #1B192C | on TicketBg | 319,532
+01-02 05:29:12.430 10407 10407 I TFLOOK  : B | secret-plan/gplan-pending | Weekly plan, 7 days, 149 coins | 383x78 | TicketBg | 10,577
+01-02 05:29:12.430 10407 10407 I TFLOOK  : T | secret-plan/gplan-pending | Weekly | 18.0 | LatoB | #1B192C | on TicketBg | 28,596
+01-02 05:29:12.430 10407 10407 I TFLOOK  : T | secret-plan/gplan-pending | Most popular | 11.0 | LatoB | #FFFFFF | on #6C4BFF r999 | 100,597
+01-02 05:29:12.431 10407 10407 I TFLOOK  : T | secret-plan/gplan-pending | 7 days | 14.0 | Lato | #646478 | on TicketBg | 28,621
+01-02 05:29:12.431 10407 10407 I TFLOOK  : T | secret-plan/gplan-pending | 149 ￼ | 22.0 | LatoB | #1B192C | on TicketBg | 291,594
+01-02 05:29:12.431 10407 10407 I TFLOOK  : T | secret-plan/gplan-pending | 8 tokens | 15.0 | LatoB | #1B192C | on TicketBg | 321,622
+01-02 05:29:12.431 10407 10407 I TFLOOK  : B | secret-plan/gplan-pending | Monthly plan, 30 days, 339 coi | 383x78 | TicketBg | 14,669
+01-02 05:29:12.432 10407 10407 I TFLOOK  : T | secret-plan/gplan-pending | Monthly | 18.0 | LatoB | #1B192C | on TicketBg | 32,687
+01-02 05:29:12.432 10407 10407 I TFLOOK  : T | secret-plan/gplan-pending | 30 days | 14.0 | Lato | #646478 | on TicketBg | 32,712
+01-02 05:29:12.432 10407 10407 I TFLOOK  : T | secret-plan/gplan-pending | 339 ￼ | 22.0 | LatoB | #1B192C | on TicketBg | 289,685
+01-02 05:29:12.432 10407 10407 I TFLOOK  : T | secret-plan/gplan-pending | 15 tokens | 15.0 | LatoB | #1B192C | on TicketBg | 315,713
+01-02 05:29:12.433 10407 10407 I TFLOOK  : T | secret-plan/gplan-pending | Paid with your True Find coins | 13.0 | Lato | #646478 | on #FFFFFF | 130,761
+01-02 05:29:12.433 10407 10407 I TFLOOK  : B | secret-plan/gplan-pending |  | 379x72 | #15803D>#166534 r24 | 16,747
+01-02 05:29:12.433 10407 10407 I TFLOOK  : T | secret-plan/gplan-pending | Weekly · 7 days | 15.0 | LatoB | #FFFFFF | on #15803D>#166534 r24 | 38,765
+01-02 05:29:12.434 10407 10407 I TFLOOK  : T | secret-plan/gplan-pending | New balance: 13 tokens | 13.0 | LatoB | #E1FFFFFF | on #15803D>#166534 r24 | 38,786
+01-02 05:29:12.434 10407 10407 I TFLOOK  : B | secret-plan/gplan-pending |  | 129x48 | #FFFFFF r999 | 254,759
+01-02 05:29:12.434 10407 10407 I TFLOOK  : T | secret-plan/gplan-pending | Pay 149 coins | 16.0 | LatoB | #1B192C | on #FFFFFF r999 | 270,774
+01-02 05:29:13.411 10407 10478 D ProfileInstaller: Installing profile for app.truefind.android
+01-02 05:29:14.435 10407 10407 I TFDBG   : frames so far 5 (slow >100ms: 5, worst 1283ms)
+01-02 05:29:14.440 10407 10407 I TFCUT   : secret-plan/gplan-pending | cut right 20px | "New balance: 13 tokens"
+01-02 05:29:16.450 10407 10407 I TFDBG   : frames so far 5 (slow >100ms: 5, worst 1283ms)
+01-02 05:29:18.220   519  2487 I ActivityManager: Broadcasting: Intent { act=android.intent.action.CLOSE_SYSTEM_DIALOGS flg=0x400000 }
+01-02 05:29:18.221   519  2487 I ActivityManager: Enqueued broadcast Intent { act=android.intent.action.CLOSE_SYSTEM_DIALOGS flg=0x400000 }: 0
+01-02 05:29:18.221   519   536 D AutofillManagerService: Close system dialogs
+01-02 05:29:18.223   832   832 I vol.VolumeDialogImpl: mDialog.dismiss() reason: volume_controller from: com.android.systemui.volume.VolumeDialogImpl$7.onDismissRequested:3
+01-02 05:29:18.224   519   536 I ActivityManager: Broadcast completed: result=0
+01-02 05:29:18.323   832   832 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+01-02 05:29:18.464 10407 10407 I TFDBG   : frames so far 5 (slow >100ms: 5, worst 1283ms)
+01-02 05:29:19.304 10486 10486 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+01-02 05:29:19.305 10486 10486 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+01-02 05:29:19.321   134   134 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+01-02 05:29:19.322 10486 10487 I Gralloc4: mapper 4.x is not supported
+01-02 05:29:19.521     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+01-02 05:29:19.700     0     0 I logd    : logdr: UID=2000 GID=2000 PID=10488 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+01-02 05:29:19.715     0     0 I logd    : logdr: UID=2000 GID=2000 PID=10491 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
