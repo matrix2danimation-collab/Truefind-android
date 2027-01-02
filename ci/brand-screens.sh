@@ -53,6 +53,7 @@ brand2)
   shot rc --es tf_preview recent
   shot rc-premium --es tf_preview recent --ez tf_premium true
   shot rc-plans --es tf_preview recent $X plans
+  shot rc-plans-girl --es tf_preview recent $X plans --ez tf_girl true
   shot rc-unlock --es tf_preview recent $X unlock
   shot rc-delete --es tf_preview recent --ez tf_premium true $X delete
   shot rc-empty --es tf_preview recent --ez tf_nochats true
@@ -79,6 +80,8 @@ brand3)
   shot wallet-alltx $W tf $X alltx
   shot wallet-help $W tf $X help
   shot wallet-rc $W secret
+  shot wallet-rc-girl $W secret --ez tf_girl true
+  shot wallet-girl $W tf --ez tf_girl true
   shot wallet-rc-plan $W secret-plan $X plan
   shot wallet-soon $W tf $X soon
   shot maint $M maint

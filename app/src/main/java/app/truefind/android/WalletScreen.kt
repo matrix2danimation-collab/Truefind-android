@@ -329,6 +329,7 @@ class WalletScreen(
         if (on == shown) return
         shown = on
         if (!on) {
+            planSheet?.let { removeView(it) }; planSheet = null
             visibility = View.GONE
             main.removeCallbacks(offerTick)   // (the clock of the New user offer: only while the page is on screen)
             hiddenAt = System.currentTimeMillis()
@@ -350,7 +351,9 @@ class WalletScreen(
         // back from the plan payment page: that tap is over
         if (buyingCredits) { buyingCredits = false; renderPayBar() }
         // ?app=secret opens the Reconnect wallet, a plain /wallet the True Find wallet
-        val target = if (q["app"] == "secret") "secret" else "truefind"
+        // (owner, 2 Jan 2027: the Reconnect plans are the pop-up 5 B everywhere — ?app=secret shows the coins and opens it)
+        val target = "truefind"
+        if (q["app"] == "secret") post { openReconnect() }
         if (first) {
             app = target
             startLoad()
@@ -387,6 +390,7 @@ class WalletScreen(
 
     /** The phone's back button: closes a pop-up first. */
     fun onBack(): Boolean {
+        planSheet?.let { it.performClick(); return true }
         val f = flow
         if (resultLayer != null) {
             if (f?.step == "processing") return true // wait for the answer
@@ -655,7 +659,24 @@ class WalletScreen(
     // ═════════════════ switching wallets / tabs ═════════════════
 
     /** Shows that wallet's cached numbers straight away (never the other wallet's). */
+    /** the Reconnect plans while they are open over the Wallet */
+    private var planSheet: View? = null
+
+    private fun openReconnect() {
+        if (!shown || planSheet != null) return
+        val w = width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
+        val h = height.takeIf { it > 0 } ?: resources.displayMetrics.heightPixels
+        ReconnectSheet.show(context, w, h, null, { v ->
+            planSheet = v
+            v.elevation = Ui.dp(40f)
+            addView(v, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+            val off: () -> Unit = { removeView(v); planSheet = null }
+            off
+        }, onChanged = { refreshQuietly() }, onAddCoins = {})
+    }
+
     private fun switchApp(next: String) {
+        if (next == "secret") { openReconnect(); return }
         if (next == app) return
         val c = cache[next]
         app = next
@@ -843,7 +864,8 @@ class WalletScreen(
         body.removeAllViews()
         packTiles.clear(); planRows.clear(); if (!historyOpen) txSection = null; helpSection = null; draftBox = null
         detach(switchBox)
-        body.addView(switchBox, WV.lp(WV.MATCH, Ui.dpi(OneSeg.H), l = 2f, r = 2f, b = 20f))
+        // (Reconnect is free for girls: no Coins | Reconnect switch for her)
+        if (!GoOnlineMode.isGirl(context)) body.addView(switchBox, WV.lp(WV.MATCH, Ui.dpi(OneSeg.H), l = 2f, r = 2f, b = 20f))
         if (loading && !secret) {
             body.addView(TfShimmer.packs(ctx), WV.lp(WV.MATCH, WV.WRAP))
             return

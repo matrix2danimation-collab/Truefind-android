@@ -348,7 +348,8 @@ class DashboardScreen(ctx: Context, val pages: NativePages) : FrameLayout(ctx) {
             c.addView(WeekBars(ctx) { Money.talk(it) }.apply { set(week.map { it.optString("l").take(1) }, week.map { DashK.num(it.opt("v")) }) }, Tf.ll(Tf.M, Tf.W, t = 4f))
             column.addView(c, LinearLayout.LayoutParams(-1, -2).apply { topMargin = Ui.dpi(6f) })
         }
-        column.addView(planCard(data), DashK.lp(m, -1f, -2f))
+        // (Reconnect is free for girls: no plan card for her — owner, 2 Jan 2027)
+        if (!GoOnlineMode.isGirl(context)) column.addView(planCard(data), DashK.lp(m, -1f, -2f))
         val three = Tf.row(ctx)
         fun box(v: String, l: String, i: Int, tap: (() -> Unit)?) = three.addView(Tf.col(ctx, Gravity.CENTER).apply {
             background = Tf.box(One.SOFT, 18f)

@@ -48,6 +48,8 @@ object ReconnectSheet {
     fun show(ctx: Context, hostWidth: Int, hostHeight: Int, person: Person?, show: (View) -> (() -> Unit),
              onOpen: (String) -> Unit = {}, onChanged: () -> Unit = {}, onAddCoins: (() -> Unit)? = null) {
         if (openNow) return
+        // Reconnect is free for girls: no plans for her, from anywhere (owner, 2 Jan 2027: "लड़की को भी दिख रहा है")
+        if (GoOnlineMode.isGirl(ctx)) { OneToast.show(ctx, "Reconnect is free for you"); return }
         openNow = true
         val main = Handler(Looper.getMainLooper())
         val first = person?.name?.trim()?.split(Regex("\\s+"))?.firstOrNull().orEmpty().ifEmpty { "them" }

@@ -151,7 +151,7 @@ class RecentScreen(ctx: Context, val pages: NativePages) : KeepPage(ctx) {
 
         // the app's one top (one look, 23 Dec 2026): the two chat bubbles on the purple sign, "Reconnect", "N token left" as
         // the wallet's ticket; it stays while the list scrolls. Its line is the first thing of the page
-        leftChip.setOnClickListener { pages.go("/wallet?app=secret") }
+        leftChip.setOnClickListener { openPlans() }
         Ui.pressable(leftChip, .95f)
         leftChip.visibility = View.INVISIBLE
         addView(One.tabBar(ctx, One.Sign(ctx, Tf.lu(Lu.MessagesSquare, Color.WHITE, 22f, 2.3f)), "Reconnect", listOf(leftChip)).apply { contentDescription = "Reconnect" },
