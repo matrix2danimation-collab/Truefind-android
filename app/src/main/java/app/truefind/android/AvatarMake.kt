@@ -319,6 +319,14 @@ object AvatarMake {
     fun whole(l: Look, half: Boolean = false): Bitmap {
         val name = (if (l.girl) TrueFindArt.women else TrueFindArt.men)[l.face]
         val was = of(name)!!.copy(back = l.back)
+        // (a friend who wears no earrings herself: they are laid over her picture, her ears stay her own)
+        if (l.girl && was.wear == 0 && l.wear > 0 && l.hair == was.hair) {
+            val out = whole(l.copy(wear = 0), half); val k = if (half) .5f else 1f; val w = l.face * 3 + 18
+            part("ear_" + ('a' + l.wear), half)?.let { x ->
+                Canvas(out).apply { translate(HEAD_AT[w + 1] * k, (HEAD_AT[w + 2] + ROOM) * k); scale(HEAD_AT[w], HEAD_AT[w]); drawBitmap(x.bmp, x.x, x.y, Paint(Paint.FILTER_BITMAP_FLAG)) }
+            }
+            return out
+        }
         val pic = own(l, half) ?: return made(l, half).bmp
         if (l == was) return pic
         val now = made(l, half)
@@ -336,6 +344,7 @@ object AvatarMake {
             val who = (l.face + if (l.girl) 6 else 0) * 3; val chin = ((540 * HEAD_AT[who] + HEAD_AT[who + 2] + ROOM) / 4).toInt() * MW
             add(5) { i -> al(a.cloth[i]) > 10 || al(now.cloth[i]) > 10 || (i >= chin && al(a.own[i]) > 1 && al(a.small[i]) < 242) }
         }
+        if (l.girl && was.wear > 0 && l.wear != was.wear) add(6) { i -> diff[i] && i > MH / 2 * MW }   // (an earring's own shade goes with it)
         if (l.bindi != was.bindi || l.mous != was.mous || l.glass != was.glass) add(2) { i -> a.box[i] }
         if (was.glass > 0 && l.glass != was.glass) add(2) { i -> al(a.face[i]) > 12 }
         // (the two meet softly)
