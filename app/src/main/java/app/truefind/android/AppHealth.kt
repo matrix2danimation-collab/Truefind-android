@@ -616,5 +616,5 @@ object AppHealth {
         }
     }
 
-    private fun clean(s: String, n: Int): String = s.replace(Regex("[\\p{Cntrl}]+"), " ").trim().take(n)
+    private fun clean(s: String, n: Int): String = DiagnosticPrivacy.clean(s, n)
 }

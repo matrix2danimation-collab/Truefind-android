@@ -73,6 +73,23 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : KeepPage(ctx) {
     var home: JSONObject? = null; private set
     var homeErr = ""; private set
     private var homeLoading = false
+    private var homeOwner = ""
+    private var homeGeneration = 0L
+    private fun ownerKey() = if (Demo.on) "demo" else Auth.userId
+    private fun syncOwner() {
+        val next = ownerKey()
+        if (next == homeOwner) return
+        homeOwner = next
+        homeGeneration++
+        main.removeCallbacks(homeRetry)
+        homeTries = 0
+        homeLoading = false
+        home = null
+        homeErr = ""
+        homeAt = 0L
+        homeTold()
+        homePage?.render()
+    }
     private var homeAt = 0L
     // (the 10 s refresh never wipes an error that is showing: it just asks again quietly)
     private val homePoll = Runnable { if (homeTries == 0) loadHome(auto = true); scheduleHome() }
@@ -106,6 +123,7 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : KeepPage(ctx) {
 
     /** the web address changed to a Live Room page (full = path + ?query) */
     fun route(full: String) {
+        syncOwner()
         // the page is kept ready off the screen, so it never "becomes visible": hand it Home's filter here (22 Dec 2026)
         if (full == currentPath) { if (parse(full)?.kind == "home") homePage?.takeWanted(); return }
         val t = parse(full) ?: return
@@ -175,11 +193,14 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : KeepPage(ctx) {
         roomPage?.setActive(appVisible && current === roomPage, sound = on && current === roomPage)
         val listOn = on && current === homePage
         main.removeCallbacks(homePoll)
-        if (listOn) scheduleHome()
+        if (listOn) scheduleHome() else {
+            main.removeCallbacks(homeRetry)
+            homeTries = 0
+        }
     }
     private fun scheduleHome() {
         main.removeCallbacks(homePoll)
-        if (shown && appVisible && current === homePage) main.postDelayed(homePoll, 10_000)
+        if (shown && appVisible && current === homePage) main.postDelayed(homePoll, Api.pace(10_000))
     }
 
     /**
@@ -197,17 +218,21 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : KeepPage(ctx) {
     fun refreshHome(done: () -> Unit) { homeWaiters.add(done); loadHome(auto = false) }
     private fun homeTold() { val w = ArrayList(homeWaiters); homeWaiters.clear(); w.forEach { it() } }
     private fun loadHome(auto: Boolean) {
+        syncOwner()
         if (!auto) { homeTries = 0; main.removeCallbacks(homeRetry); if (home == null && homeErr.isNotEmpty()) { homeErr = ""; homePage?.render() } }
         if (homeLoading) return
         homeLoading = true
-        LiveApi.call("home") { r0 -> PageFx.whenStill("Live list") { homeAnswer(r0) } }
+        val request = homeGeneration
+        LiveApi.call("home") { r0 -> PageFx.whenStill("Live list") {
+            if (request == homeGeneration && homeOwner == ownerKey()) homeAnswer(r0)
+        } }
     }
     // (not in the middle of a page move: the answer waits the few tenths of a second until the slide ends)
     private fun homeAnswer(r: LiveApi.Res) {
         homeLoading = false
-        if (r.ok) { home = r.data; homeErr = ""; homeAt = System.currentTimeMillis(); homeTries = 0 }
+        if (r.ok) { main.removeCallbacks(homeRetry); home = r.data; homeErr = ""; homeAt = System.currentTimeMillis(); homeTries = 0 }
         else if (home == null) {
-            if (passing(r) && homeTries < homeWaits.size) {
+            if (shown && appVisible && current === homePage && passing(r) && homeTries < homeWaits.size) {
                 // asked again by itself; the loading outline stays meanwhile (a busy server says how long to
                 // wait: then it is that long, up to 10 s — asking sooner would only be told "busy" again)
                 val said = (r.data.optDouble("retry_after", 0.0) * 1000).toLong().coerceIn(0L, 10_000L)
@@ -473,6 +498,7 @@ class LiveRoomsScreen(ctx: Context, val nav: Nav) : KeepPage(ctx) {
     fun onAppVisible(v: Boolean) {
         appVisible = v
         syncActive()
+        if (v && shown) syncOwner()
         if (v && shown && current === homePage && System.currentTimeMillis() - homeAt > 4000) loadHome()
     }
 

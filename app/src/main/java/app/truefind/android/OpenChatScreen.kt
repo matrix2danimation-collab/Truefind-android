@@ -270,6 +270,10 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
     private fun checkAccount() {
         val a = myId()
         if (a == account) return
+        main.removeCallbacks(again)
+        main.removeCallbacks(leave)
+        sending = false
+        accountEpoch++
         account = a
         list.clear(); me = null; room = 0; loaded = false; failText = ""; hidden.clear(); replyTo = null; editing = null; unseen = 0
         quiet = true; input.setText(""); quiet = false
@@ -278,7 +282,8 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
     private fun paintMyFace() = myFace.set(pages.home.myPhotoRaws())
     private fun myId() = if (Demo.on) "demo-me" else Auth.userId
 
-    private val leave = Runnable { if (!Demo.on && Api.token.isNotEmpty()) Api.invoke("openChat", JSONObject().put("action", "leave")) { } }
+    private var accountEpoch = 0L
+    private val leave = Runnable { if (account.isNotEmpty() && account == myId() && !Demo.on && Api.token.isNotEmpty()) Api.invoke("openChat", JSONObject().put("action", "leave")) { } }
     private fun start() {
         main.removeCallbacks(leave)
         gen++; asking = false; askAgain = false
@@ -304,7 +309,7 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
         val g = gen
         val from = SystemClock.elapsedRealtime()
         Api.invokeFront("openChat", JSONObject().put("action", "open").put("room", room).put("full", full)) { r ->
-            if (g != gen) return@invokeFront
+            if (g != gen || account != myId()) return@invokeFront
             asking = false
             if (r.ok) {
                 failText = ""
@@ -336,17 +341,22 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
 
     // ── live ──
     private fun listen(topic: String) {
-        if (topic.isEmpty() || topic == liveTopic || Demo.on) return
+        if (topic.isEmpty() || Demo.on) { dropLive(); return }
+        if (topic == liveTopic) return
         dropLive()
         liveTopic = topic
-        stopLive = Realtime.table(topic, { d -> if (shown) onLive(d) }) { up ->
+        val watch = ++subscription
+        fun active() = watch == subscription && shown && appVisible && account == myId()
+        stopLive = Realtime.table(topic, { d -> if (active()) onLive(d) }) { up ->
+            if (!active()) return@table
             val was = live
             live = up
             // (what was written between my last look and this moment is read once)
             if (up && !was && shown) ask(true) else if (!up) plan()
         }
     }
-    private fun dropLive() { stopLive?.invoke(); stopLive = null; liveTopic = ""; live = false }
+    private var subscription = 0L
+    private fun dropLive() { subscription++; stopLive?.invoke(); stopLive = null; liveTopic = ""; live = false }
 
     private fun onLive(d: JSONObject) {
         val id = d.optString("id")
@@ -591,17 +601,19 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
     private var sending = false
     private val again = Runnable { sending = false; pump() }
     private fun pump() {
-        if (sending) return
+        if (sending || account.isEmpty() || account != myId()) return
+        val epoch = accountEpoch
         val m = list.firstOrNull { it.state == SENDING } ?: return
         sending = true
         val acc = account
         val p = JSONObject().put("action", "send").put("text", m.j.optString("text")).put("client_key", m.key).put("pay", m.pay)
         m.j.optJSONObject("reply_to")?.let { p.put("reply_to_id", it.optString("id")) }
         Api.invokeSend("openChat", p) { r ->
-            if (acc != account) { sending = false; return@invokeSend }
+            if (epoch != accountEpoch || acc != account) return@invokeSend
+            if (acc != myId()) { sending = false; return@invokeSend }
             val err = r.data.optString("error")
             when {
-                r.ok -> { r.data.optJSONObject("message")?.let { x ->
+                r.ok && r.data.optJSONObject("message") != null -> { r.data.optJSONObject("message")?.let { x ->
                         val i = list.indexOf(m)
                         if (i >= 0) {
                             m.j = x; m.state = OK
@@ -615,9 +627,12 @@ class OpenChatScreen(ctx: Context, private val pages: NativePages) : KeepPage(ct
                     takeMe(r.data.optJSONObject("me")); sending = false; pump()
                 }
                 // the short pause between two texts: it goes by itself when the pause is over
-                err == "slow" -> main.postDelayed(again, r.data.optLong("wait_ms", 3000L).coerceIn(200L, 10_000L) + 80)
+                err == "slow" && m.tries < 3 -> {
+                    m.tries++
+                    main.postDelayed(again, r.data.optLong("wait_ms", 3000L).coerceIn(200L, 10_000L) + 80)
+                }
                 (r.status == 0 || r.status == 429 || r.status >= 500) && err != "open_chat_off" && m.tries < 2 -> { m.tries++; main.postDelayed(again, if (r.status == 429) Api.busyWaitMs(r) else 1500L * m.tries) }
-                r.status == 0 || r.status == 429 || (r.status >= 500 && err != "open_chat_off") -> { m.state = FAILED; list.indexOf(m).let { if (it >= 0) adapter.notifyItemChanged(it) }; sending = false; pump() }
+                r.ok || err == "slow" || r.status == 0 || r.status == 429 || (r.status >= 500 && err != "open_chat_off") -> { m.state = FAILED; list.indexOf(m).let { if (it >= 0) adapter.notifyItemChanged(it) }; sending = false; pump() }
                 else -> { sending = false; refused(m, err, r.data) }
             }
         }
