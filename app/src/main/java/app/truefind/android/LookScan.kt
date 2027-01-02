@@ -33,7 +33,7 @@ internal object LookScan {
     private fun fill(v: View): String = when (val b = v.background) {
         null -> "-"
         is ColorDrawable -> hex(b.color)
-        is GradientDrawable -> if (android.os.Build.VERSION.SDK_INT < 24) "?" else {
+        is GradientDrawable -> {
             val many = b.colors
             val c = if (many != null) many.joinToString(">") { hex(it) } else b.color?.defaultColor?.let { hex(it) } ?: "none"
             val r = try { b.cornerRadius } catch (e: Throwable) { -1f }

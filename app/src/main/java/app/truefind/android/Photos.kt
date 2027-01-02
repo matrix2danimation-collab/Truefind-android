@@ -24,7 +24,11 @@ import java.util.concurrent.Executors
 object Photos {
     /** the app's own pictures (set when the app starts) */
     @Volatile var assets: android.content.res.AssetManager? = null
-    @android.annotation.SuppressLint("StaticFieldLeak") @Volatile var app: android.content.Context? = null   // (the app itself, no window)
+    // Keep only the process Application, even if a caller passes a screen.
+    @Volatile private var processApp: android.app.Application? = null
+    var app: android.content.Context?
+        get() = processApp
+        set(value) { processApp = value?.applicationContext as? android.app.Application }
     private fun portraitCopy(url: String): Bitmap? {
         if (!local(url)) return null
         val path = MemberPortraits.artwork(url).removePrefix("asset:")

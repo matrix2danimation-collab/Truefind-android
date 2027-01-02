@@ -1871,33 +1871,31 @@ class MainActivity : ComponentActivity() {
             if (room != "/") root.postDelayed({ navigate(room); say("away room open") }, 4500)
             return
         }
-        // (set "stall", 1 Jan 2027) a frame is lost on purpose, as on the owner's phone: Android believes one is on its way and none
-        // comes. First only the ask is lost (asked again must wake it), then the signal is deaf (drawn by hand must wake it).
+        // API 36 no longer permits changing Choreographer's internal state. Simulate a lost
+        // app callback only. This checks frame delivery after a retry, not a platform VSYNC fault.
         if (intent.getBooleanExtra("tf_fx_stall", false)) {
             root.postDelayed({ say("start"); router.reset("/") }, 1500)
             for (round in 1..4) root.postDelayed({
-                FrameRescue.deaf = round >= 3
-                SpeedCheck.still = true
+                if (isFinishing || isDestroyed) return@postDelayed
                 val ch = android.view.Choreographer.getInstance()
-                ch.postFrameCallback {
-                    main.sendMessage(android.os.Message.obtain(main) lost@{
-                        // the page asks to be drawn (everything waits behind that), the frame that comes is thrown away unread, and then
-                        // Android is left believing that one is still on its way: just what the owner's phone showed
-                        val field = try { android.view.Choreographer::class.java.getDeclaredField("mFrameScheduled").apply { isAccessible = true } } catch (e: Throwable) { say("stall $round no field ${e.javaClass.simpleName}"); return@lost }
-                        val t0 = android.os.SystemClock.uptimeMillis()
+                val t0 = android.os.SystemClock.uptimeMillis()
+                var fired = false
+                val probe = android.view.Choreographer.FrameCallback {
+                    fired = true
+                    say("stall $round flowed after ${android.os.SystemClock.uptimeMillis() - t0} ms")
+                }
+                ch.postFrameCallback(probe)
+                ch.removeFrameCallback(probe)
+                root.postDelayed({
+                    say("stall $round cancelled callback, quiet=${!fired}")
+                    if (!isFinishing && !isDestroyed) {
                         window.decorView.invalidate()
                         root.requestLayout()
-                        root.post { say("stall $round flowed after ${android.os.SystemClock.uptimeMillis() - t0} ms") }
-                        field.setBoolean(ch, false)
-                        main.sendMessageDelayed(android.os.Message.obtain(main) {
-                            val quiet = !field.getBoolean(ch)
-                            field.setBoolean(ch, true)
-                            say("stall $round lost, quiet=$quiet")
-                        }.apply { isAsynchronous = true }, 150)
-                    }.apply { isAsynchronous = true })
-                }
+                        ch.postFrameCallback(probe)
+                    }
+                }, 150)
             }, 9000L + 9000L * round)
-            root.postDelayed({ FrameRescue.deaf = false; SpeedCheck.still = false; say("stall end") }, 56_000)
+            root.postDelayed({ say("stall end") }, 56_000)
             return
         }
         if (intent.getBooleanExtra("tf_fx_scale", false)) {
